@@ -3,25 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHIẾN DỊCH GIẢI CỨU TÂM TRẠNG — GOVERRA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
-
+  <title>Goverra</title>
   <style>
     :root {
-      --bg-deep: #0b0714;
+      --bg-deep: #0c0818;
       --bg-mid: #1a1030;
-      --bg-panel: rgba(18, 11, 34, 0.90);
+      --bg-panel: rgba(20, 13, 38, 0.88);
       --gold: #c9a24b;
-      --gold-bright: #e3c273;
-      --gold-dark: #8f6b24;
-      --violet: #9333ea;
-      --violet-bright: #c084fc;
-      --violet-neon: #e879f9;
-      --steel: #b8c7dc;
-      --steel-light: #e2e8f0;
-      --danger: #e11d48;
+      --gold-bright: #e6c670;
+      --gold-dark: #8c6a22;
+      --violet: #a855f7;
+      --violet-deep: #6b21a8;
+      --violet-soft: #d8b4fe;
+      --text-main: #e8eef7;
+      --text-muted: #b6c2d6;
     }
 
     * {
@@ -35,109 +30,88 @@
       width: 100%;
       min-height: 100dvh;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(147, 51, 234, 0.24) 0%, transparent 55%),
-        radial-gradient(ellipse at 85% 90%, rgba(201, 162, 75, 0.14) 0%, transparent 50%),
-        linear-gradient(170deg, var(--bg-mid) 0%, var(--bg-deep) 58%, #07040d 100%);
-      color: var(--steel-light);
-      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+        radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.22) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 92%, rgba(201, 162, 75, 0.14) 0%, transparent 50%),
+        linear-gradient(170deg, var(--bg-mid) 0%, var(--bg-deep) 60%, #07040e 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       overflow-x: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
-    body.no-select {
+    body.lock-game {
+      overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    .font-tactical {
-      font-family: 'Chakra Petch', 'Be Vietnam Pro', sans-serif;
-    }
-
-    /* Animated subtle tactical grid & aurora */
+    /* Ambient layers */
     .bg-grid {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background-image:
-        linear-gradient(rgba(192, 132, 252, 0.065) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(192, 132, 252, 0.065) 1px, transparent 1px);
+        linear-gradient(rgba(216, 180, 254, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216, 180, 254, 0.06) 1px, transparent 1px);
       background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 42%, #000 18%, rgba(0, 0, 0, 0.12) 86%);
+      mask-image: radial-gradient(circle at 50% 42%, #000 18%, rgba(0, 0, 0, 0.1) 86%);
     }
 
-    .bg-aurora {
-      position: fixed;
-      inset: -25%;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 30% 25%, rgba(147, 51, 234, 0.14), transparent 42%),
-        radial-gradient(circle at 75% 70%, rgba(201, 162, 75, 0.10), transparent 38%);
-      filter: blur(42px);
-      animation: auroraDrift 14s ease-in-out infinite alternate;
-    }
-
-    @keyframes auroraDrift {
-      0% { transform: translate(-2%, -2%) scale(1); }
-      100% { transform: translate(3%, 2%) scale(1.06); }
-    }
-
-    /* Floating ambient sparks container */
-    #ambient-sparks {
+    #fx-canvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 1;
-      overflow: hidden;
     }
 
-    .micro-spark {
-      position: absolute;
-      border-radius: 999px;
-      opacity: 0;
-      animation: sparkRise linear infinite;
-    }
-
-    @keyframes sparkRise {
-      0% { transform: translateY(104dvh) scale(0.4); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.55; }
-      100% { transform: translateY(-10dvh) scale(1.1); opacity: 0; }
-    }
-
-    /* Screen flash overlay */
     #flash-overlay {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 70;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(147, 51, 234, 0.72));
+      z-index: 80;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(168, 85, 247, 0.72));
       opacity: 0;
-      transition: opacity 0.08s ease;
+      transition: opacity 0.12s ease;
     }
 
-    /* Global top-right audio toggle & bottom-left gear */
-    .hud-icon-btn {
+    #slowmo-vignette {
       position: fixed;
-      z-index: 65;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(circle at 50% 48%, transparent 18%, rgba(4, 2, 10, 0.88) 80%);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #slowmo-vignette.active {
+      opacity: 1;
+    }
+
+    /* Global HUD buttons */
+    .hud-btn {
+      position: fixed;
+      z-index: 70;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       border-radius: 999px;
-      background: rgba(18, 11, 34, 0.84);
-      border: 1px solid rgba(201, 162, 75, 0.42);
+      background: rgba(16, 10, 32, 0.84);
+      border: 1px solid rgba(201, 162, 75, 0.45);
       color: var(--gold-bright);
       backdrop-filter: blur(10px);
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
     }
-    .hud-icon-btn:active { transform: scale(0.93); }
+    .hud-btn:active { transform: scale(0.92); }
 
-    #audio-toggle {
+    #audio-btn {
       top: max(12px, env(safe-area-inset-top));
       right: 12px;
       height: 36px;
@@ -152,14 +126,13 @@
       width: 36px;
       height: 36px;
       font-size: 15px;
-      opacity: 0.62;
+      display: none; /* Hidden by default; enabled via ?edit=1 */
     }
-    #gear-btn:hover { opacity: 1; }
 
-    /* App Wrapper */
+    /* Stages */
     #app {
       position: relative;
-      z-index: 10;
+      z-index: 20;
       width: 100%;
       min-height: 100dvh;
       display: flex;
@@ -173,99 +146,104 @@
       width: 100%;
       max-width: 440px;
       min-height: 100dvh;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 14px;
     }
     .stage.active {
       display: flex;
     }
 
-    /* Stage 3 takes true full viewport */
     #stage-3 {
-      max-width: none;
-      padding: 0;
       position: fixed;
       inset: 0;
+      max-width: none;
       height: 100dvh;
-      min-height: 100dvh;
-      z-index: 20;
+      padding: 0;
+      z-index: 25;
       justify-content: flex-start;
       touch-action: none;
     }
 
-    /* Tactical Glass Panel */
+    /* Glass panel */
     .panel {
       width: 100%;
-      background: linear-gradient(155deg, rgba(28, 17, 52, 0.90), rgba(12, 8, 24, 0.94));
-      border: 1px solid rgba(192, 132, 252, 0.34);
-      box-shadow:
-        inset 0 1px 0 rgba(227, 194, 115, 0.18),
-        0 18px 46px rgba(0, 0, 0, 0.58),
-        0 0 28px rgba(147, 51, 234, 0.16);
+      background: linear-gradient(155deg, rgba(28, 17, 52, 0.90), rgba(13, 8, 26, 0.94));
+      border: 1px solid rgba(216, 180, 254, 0.34);
       border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(230, 198, 112, 0.2),
+        0 18px 42px rgba(0, 0, 0, 0.56),
+        0 0 28px rgba(168, 85, 247, 0.14);
       backdrop-filter: blur(12px);
     }
 
     /* Buttons */
-    .btn-gold {
+    .btn-primary {
       width: 100%;
       border: 1.5px solid var(--gold-bright);
       border-radius: 16px;
       padding: 15px 18px;
-      font-family: 'Chakra Petch', 'Be Vietnam Pro', sans-serif;
       font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #160d29;
-      background: linear-gradient(135deg, #f3dc98 0%, var(--gold) 55%, var(--gold-dark) 100%);
-      box-shadow:
-        0 0 24px rgba(201, 162, 75, 0.42),
-        0 5px 0 #5b4312;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.1s ease;
-    }
-    .btn-gold:active {
-      transform: translateY(4px) scale(0.985);
-      box-shadow: 0 0 14px rgba(201, 162, 75, 0.32), 0 1px 0 #5b4312;
-    }
-
-    .btn-primary-violet {
-      width: 100%;
-      border: 1.5px solid var(--gold-bright);
-      border-radius: 15px;
-      padding: 14px 16px;
-      font-size: 15px;
       font-weight: 800;
+      letter-spacing: 0.03em;
       color: #fff;
-      background: linear-gradient(135deg, #7e22ce 0%, var(--violet) 52%, var(--gold-dark) 135%);
-      box-shadow: 0 0 22px rgba(147, 51, 234, 0.48), 0 4px 0 #3b0764;
+      background: linear-gradient(135deg, #6b21a8 0%, #9333ea 52%, #b58c36 135%);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45), 0 4px 0 #3b0764;
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .btn-primary-violet:active {
+    .btn-primary:active {
       transform: translateY(3px) scale(0.985);
-      box-shadow: 0 0 12px rgba(147, 51, 234, 0.36), 0 1px 0 #3b0764;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35), 0 1px 0 #3b0764;
     }
 
-    .btn-steel {
-      border: 1.5px solid rgba(184, 199, 220, 0.55);
+    .btn-gold {
+      width: 100%;
+      border: 1.5px solid #f7e4a8;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #160d29;
+      background: linear-gradient(135deg, #f3dc98 0%, var(--gold) 55%, var(--gold-dark) 100%);
+      box-shadow: 0 0 22px rgba(201, 162, 75, 0.38), 0 4px 0 #5b4312;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(3px) scale(0.985);
+    }
+
+    .btn-secondary {
+      border: 1.5px solid rgba(216, 180, 254, 0.5);
       border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 13.5px;
+      padding: 12px 18px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--steel-light);
-      background: rgba(24, 19, 44, 0.92);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      color: var(--text-main);
+      background: rgba(25, 16, 46, 0.94);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
       cursor: pointer;
       touch-action: manipulation;
     }
 
-    /* Screen shake */
+    /* Runaway Button specific touch guards */
+    #btn-runaway {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      min-width: 210px;
+      text-align: center;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* Shake animations */
     @keyframes shakeSm {
       0%, 100% { transform: translate(0, 0); }
       20% { transform: translate(-4px, 3px); }
@@ -275,93 +253,77 @@
     }
     @keyframes shakeLg {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      15% { transform: translate(-8px, 5px) rotate(-0.8deg); }
-      30% { transform: translate(8px, -6px) rotate(0.8deg); }
-      45% { transform: translate(-6px, -4px) rotate(-0.5deg); }
-      60% { transform: translate(6px, 5px) rotate(0.5deg); }
+      15% { transform: translate(-8px, 5px) rotate(-0.7deg); }
+      30% { transform: translate(8px, -6px) rotate(0.7deg); }
+      45% { transform: translate(-6px, -4px) rotate(-0.4deg); }
+      60% { transform: translate(6px, 5px) rotate(0.4deg); }
       75% { transform: translate(-3px, 2px); }
     }
     .shake-sm { animation: shakeSm 0.2s linear; }
-    .shake-lg { animation: shakeLg 0.42s linear; }
+    .shake-lg { animation: shakeLg 0.45s linear; }
 
-    /* Stage 1 Radar */
-    .radar-wrap {
+    /* Radar Ring on Stage 1 */
+    .hero-orbit {
       position: relative;
-      width: 174px;
-      height: 174px;
+      width: 204px;
+      height: 204px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
     }
-    .radar-ring-1 {
+    .ring-outer {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px dashed rgba(192, 132, 252, 0.55);
-      animation: spinCw 16s linear infinite;
+      border: 2px dashed rgba(216, 180, 254, 0.5);
+      animation: spinCw 20s linear infinite;
     }
-    .radar-ring-2 {
+    .ring-inner {
       position: absolute;
       inset: 14px;
       border-radius: 50%;
       border: 1.5px solid rgba(201, 162, 75, 0.65);
       border-left-color: transparent;
       border-right-color: transparent;
-      animation: spinCcw 9s linear infinite;
+      animation: spinCcw 11s linear infinite;
     }
-    .radar-pulse {
+    .ring-glow {
       position: absolute;
-      inset: 26px;
+      inset: 28px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(147, 51, 234, 0.36), rgba(201, 162, 75, 0.08) 65%, transparent 72%);
-      animation: pulseGlow 1.9s ease-in-out infinite;
-    }
-    .radar-core {
-      position: relative;
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #2d1654, #110922);
-      border: 2px solid var(--gold-bright);
-      box-shadow: 0 0 28px rgba(147, 51, 234, 0.65), inset 0 0 18px rgba(232, 121, 249, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.34), rgba(201, 162, 75, 0.08) 65%, transparent 74%);
+      animation: pulseGlow 2.4s ease-in-out infinite;
     }
     @keyframes spinCw { to { transform: rotate(360deg); } }
     @keyframes spinCcw { to { transform: rotate(-360deg); } }
     @keyframes pulseGlow {
-      0%, 100% { transform: scale(0.92); opacity: 0.72; }
-      50% { transform: scale(1.12); opacity: 1; }
+      0%, 100% { transform: scale(0.94); opacity: 0.72; }
+      50% { transform: scale(1.08); opacity: 1; }
     }
 
-    .badge-sss {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(201, 162, 75, 0.14);
-      border: 1px solid var(--gold-bright);
-      color: var(--gold-bright);
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      margin-bottom: 14px;
-      box-shadow: 0 0 16px rgba(201, 162, 75, 0.22);
-    }
-
-    /* NPC Character Floating */
     .npc-float {
       animation: heroFloat 2.8s ease-in-out infinite;
-      filter: drop-shadow(0 0 18px rgba(147, 51, 234, 0.58)) drop-shadow(0 0 8px rgba(201, 162, 75, 0.24));
+      filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.55)) drop-shadow(0 0 8px rgba(201, 162, 75, 0.25));
     }
     @keyframes heroFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
+    }
+
+    .name-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(107, 33, 168, 0.85), rgba(140, 106, 34, 0.85));
+      border: 1px solid var(--gold-bright);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.36);
     }
 
     /* Typewriter cursor */
@@ -373,45 +335,37 @@
     }
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-    /* Stage 2 Speech Bubble */
-    .speech-bubble {
-      position: relative;
-      background: rgba(24, 15, 44, 0.96);
-      border: 1.5px solid var(--gold-bright);
-      color: var(--gold-bright);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: 0 0 18px rgba(147, 51, 234, 0.35);
-      min-height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    /* Lightning Ghost Trail for Runaway Button */
-    #runaway-fx-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 45;
-    }
-    .btn-ghost-trail {
+    /* Runaway Afterimage Ghost */
+    .ghost-afterimage {
       position: fixed;
       pointer-events: none;
       border-radius: 14px;
-      border: 2px solid var(--violet-bright);
-      background: rgba(147, 51, 234, 0.22);
-      box-shadow: 0 0 18px rgba(232, 121, 249, 0.6);
-      animation: ghostPop 0.42s ease-out forwards;
+      border: 2px solid var(--violet-soft);
+      background: rgba(168, 85, 247, 0.24);
+      box-shadow: 0 0 20px rgba(216, 180, 254, 0.6);
       z-index: 44;
+      animation: ghostFade 0.4s ease-out forwards;
     }
-    @keyframes ghostPop {
+    @keyframes ghostFade {
       0% { opacity: 0.9; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.24); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    /* Stage 2 Stubborn Meter */
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(201, 162, 75, 0.42);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--gold-bright));
+      transition: width 0.22s ease;
     }
 
     /* Stage 3 Game Canvas & HUD */
@@ -426,9 +380,9 @@
 
     .game-hud {
       position: relative;
-      z-index: 25;
+      z-index: 30;
       width: 100%;
-      padding: max(12px, env(safe-area-inset-top)) 56px 0 12px;
+      padding: max(12px, env(safe-area-inset-top)) 58px 0 12px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -437,90 +391,50 @@
     }
 
     .hud-card {
-      background: rgba(14, 9, 28, 0.80);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      border-radius: 12px;
+      background: rgba(15, 10, 30, 0.82);
+      border: 1px solid rgba(216, 180, 254, 0.36);
+      border-radius: 13px;
       padding: 6px 10px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
 
     .combo-pill {
       display: inline-block;
-      margin-top: 3px;
+      margin-top: 2px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: #160d29;
-      background: linear-gradient(90deg, var(--gold-bright), var(--violet-neon));
-      opacity: 0;
-      transform: scale(0.8);
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-    .combo-pill.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .fever-bar-bg {
-      width: 100%;
-      height: 9px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(201, 162, 75, 0.48);
-      overflow: hidden;
-      margin-top: 3px;
-    }
-    .fever-bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--violet) 0%, var(--violet-neon) 55%, var(--gold-bright) 100%);
-      transition: width 0.12s ease;
-    }
-
-    #game-npc-dock {
-      position: fixed;
-      right: 10px;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      z-index: 26;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      pointer-events: none;
-    }
-    #game-npc-toast {
-      margin-bottom: 4px;
-      padding: 4px 10px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(201, 162, 75, 0.94), rgba(143, 107, 36, 0.94));
-      color: #160d29;
       font-size: 11px;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      color: #160d29;
+      background: linear-gradient(90deg, var(--gold-bright), var(--violet-soft));
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      white-space: nowrap;
+      transform: scale(0.8);
+      transition: opacity 0.14s ease, transform 0.14s ease;
     }
-    #game-npc-toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .combo-pill.show { opacity: 1; transform: scale(1); }
+
+    #urgent-border {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 28;
+      border: 4px solid transparent;
+      transition: border-color 0.15s ease;
     }
-    #game-npc-avatar {
-      width: 82px;
-      height: 82px;
+    #urgent-border.flash {
+      animation: urgentPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes urgentPulse {
+      from { border-color: rgba(201, 162, 75, 0.85); box-shadow: inset 0 0 28px rgba(201, 162, 75, 0.35); }
+      to { border-color: rgba(168, 85, 247, 0.9); box-shadow: inset 0 0 36px rgba(168, 85, 247, 0.42); }
     }
 
-    /* Phase Banner Overlay inside Stage 3 */
     #phase-banner {
       position: fixed;
       inset: 0;
-      z-index: 35;
+      z-index: 40;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
@@ -529,378 +443,412 @@
       padding: 18px;
       text-align: center;
     }
-    #phase-banner.show {
-      opacity: 1;
-    }
-    .banner-stripe {
+    #phase-banner.show { opacity: 1; }
+    .banner-box {
       width: 100%;
-      max-width: 480px;
+      max-width: 390px;
       padding: 18px 16px;
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.92), rgba(20, 12, 38, 0.96), rgba(143, 107, 36, 0.85));
-      border-y: 2px solid var(--gold-bright);
-      box-shadow: 0 0 45px rgba(147, 51, 234, 0.72);
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.93), rgba(18, 11, 36, 0.96), rgba(140, 106, 34, 0.88));
+      border-top: 2px solid var(--gold-bright);
+      border-bottom: 2px solid var(--gold-bright);
       border-radius: 16px;
-    }
-    .swipe-guide-hand {
-      display: inline-block;
-      font-size: 28px;
-      margin-top: 8px;
-      animation: swipeDemo 1.15s ease-in-out infinite;
-    }
-    @keyframes swipeDemo {
-      0% { transform: translate(-44px, 16px) rotate(-18deg); opacity: 0.2; }
-      40% { opacity: 1; }
-      100% { transform: translate(44px, -16px) rotate(16deg); opacity: 0.15; }
+      box-shadow: 0 0 42px rgba(168, 85, 247, 0.65);
     }
 
-    /* Stage 4 Receipt Printer */
-    .receipt-slot {
-      width: 100%;
-      height: 18px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2e1065, var(--violet), var(--gold-dark), var(--violet), #2e1065);
-      border: 1.5px solid var(--gold-bright);
-      box-shadow: 0 0 20px rgba(147, 51, 234, 0.45);
-      display: flex;
+    /* Post-Game Summary Overlay inside Stage 3 */
+    #ko-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(10, 6, 22, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
       align-items: center;
       justify-content: center;
-      position: relative;
-      z-index: 2;
+      padding: 20px;
     }
-    .receipt-slot-inner {
-      width: 90%;
-      height: 5px;
-      border-radius: 999px;
-      background: #07040d;
-    }
-    .receipt-clip {
-      width: 100%;
-      overflow: hidden;
-      padding: 0 8px 8px;
-      margin-top: -4px;
-    }
-    .receipt-paper {
-      background: #f5f2eb;
-      color: #1c1917;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
-      transform: translateY(-102%);
-      transition: transform 1.85s cubic-bezier(0.22, 0.61, 0.36, 1);
-      position: relative;
-    }
-    .receipt-paper.printed {
-      transform: translateY(0%);
-    }
-    .receipt-zigzag {
-      height: 10px;
-      width: 100%;
-      background:
-        linear-gradient(-45deg, transparent 5px, #f5f2eb 5px) 0 0,
-        linear-gradient(45deg, transparent 5px, #f5f2eb 5px) 0 0;
-      background-repeat: repeat-x;
-      background-size: 10px 10px;
-      transform: rotate(180deg);
-    }
+    #ko-overlay.show { display: flex; }
 
-    /* Scratch card */
-    .scratch-wrap {
+    /* Stage 4: 3D Gift Box & Slow-Motion Reveal */
+    #gift-scene {
       position: relative;
-      width: 100%;
-      height: 138px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid var(--gold-bright);
-      background: radial-gradient(circle at 50% 35%, #2b1554, #140b29);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 12px 14px;
-    }
-    #scratch-canvas {
-      position: absolute;
-      inset: 0;
+      gap: 24px;
       width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: crosshair;
-      transition: opacity 0.45s ease;
+      min-height: 360px;
+      transition: opacity 0.4s ease;
     }
 
-    /* Modal */
+    .gift-wrap {
+      position: relative;
+      width: 176px;
+      height: 166px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      animation: giftFloat 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+      transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes giftFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.2deg); }
+    }
+    .gift-wrap.opening {
+      animation: giftCharge 1.95s ease-in-out forwards;
+    }
+    @keyframes giftCharge {
+      0% { transform: scale(1) translateY(0); }
+      22% { transform: scale(1.06) rotate(-2deg); }
+      45% { transform: scale(1.1) rotate(2deg); }
+      65% { transform: scale(1.16) rotate(-1.5deg); }
+      85% { transform: scale(1.22) rotate(1.5deg); }
+      100% { transform: scale(1.28) translateY(-12px); }
+    }
+
+    .gift-core-glow {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      transform: translateX(-50%) scale(0.3);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, rgba(230, 198, 112, 0.92) 34%, rgba(168, 85, 247, 0.65) 68%, transparent 78%);
+      opacity: 0;
+      pointer-events: none;
+      filter: blur(8px);
+      transition: transform 1.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.5s ease;
+    }
+    .gift-wrap.opening .gift-core-glow {
+      opacity: 1;
+      transform: translateX(-50%) scale(2.4);
+    }
+
+    .gift-body {
+      position: relative;
+      width: 152px;
+      height: 112px;
+      border-radius: 10px 10px 14px 14px;
+      background: linear-gradient(145deg, #271848, #140b29 70%, #0e081d);
+      border: 2px solid var(--gold);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(168, 85, 247, 0.25);
+      overflow: hidden;
+      z-index: 2;
+    }
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #8c6a22, #f3dc98 48%, #8c6a22);
+      box-shadow: 0 0 10px rgba(201, 162, 75, 0.45);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 14px;
+      width: 170px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #321f5c, #180e31 75%);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
+      z-index: 4;
+      transform-origin: left bottom;
+      transition: transform 1.85s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.6s ease;
+    }
+    .gift-wrap.opening .gift-lid {
+      transform: translate(-18px, -74px) rotate(-42deg);
+    }
+    .gift-lid-ribbon {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #8c6a22, #f3dc98 48%, #8c6a22);
+    }
+    .gift-bow {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bow-loop {
+      width: 30px;
+      height: 20px;
+      border: 4px solid var(--gold-bright);
+      border-radius: 50% 50% 10% 50%;
+      background: rgba(201, 162, 75, 0.2);
+    }
+    .bow-loop.right {
+      transform: scaleX(-1);
+    }
+    .bow-gem {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #f5d0fe, #a855f7 55%, #581c87);
+      border: 1.5px solid var(--gold-bright);
+      transform: rotate(45deg);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.95);
+    }
+
+    /* Care Message Card after Boom */
+    #gift-card-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(34px) scale(0.94);
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #gift-card-wrap.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .care-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .care-item {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(216, 180, 254, 0.22);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    /* Modal (only used when ?edit=1) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: rgba(5, 3, 12, 0.78);
+      z-index: 95;
+      background: rgba(5, 3, 12, 0.8);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
   </style>
 </head>
 <body>
   <div class="bg-grid"></div>
-  <div class="bg-aurora"></div>
-  <div id="ambient-sparks"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="slowmo-vignette"></div>
   <div id="flash-overlay"></div>
-  <svg id="runaway-fx-layer" width="100%" height="100%"></svg>
+  <svg id="arc-layer" width="100%" height="100%" style="position:fixed;inset:0;pointer-events:none;z-index:48;"></svg>
 
-  <!-- Global Top-Right Audio Toggle -->
-  <button id="audio-toggle" type="button" class="hud-icon-btn" aria-label="Bật hoặc tắt âm thanh">
+  <!-- Global Audio Toggle -->
+  <button id="audio-btn" type="button" class="hud-btn" aria-label="Bật hoặc tắt âm thanh">
     <span id="audio-icon">🔊</span>
-    <span id="audio-label" class="font-tactical">SFX</span>
+    <span id="audio-text">SFX</span>
   </button>
 
-  <!-- Global Bottom-Left Sticker Settings -->
-  <button id="gear-btn" type="button" class="hud-icon-btn" title="Tải sticker Goverra Chibi riêng">
-    ⚙️
-  </button>
+  <!-- Hidden Sticker Edit Gear (only visible with ?edit=1) -->
+  <button id="gear-btn" type="button" class="hud-btn" title="Thử ảnh chibi">⚙️</button>
 
   <main id="app">
-    <!-- ==================== STAGE 1: KHỞI ĐỘNG KHẨN CẤP ==================== -->
+    <!-- ==================== STAGE 1: MỞ MÀN ==================== -->
     <section id="stage-1" class="stage active">
-      <div class="radar-wrap">
-        <div class="radar-ring-1"></div>
-        <div class="radar-ring-2"></div>
-        <div class="radar-pulse"></div>
-        <div class="radar-core">⚡</div>
+      <div class="hero-orbit">
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <div class="ring-glow"></div>
+        <div id="npc-stage1" class="npc-float" style="width:146px;height:146px;position:relative;z-index:2;"></div>
       </div>
 
-      <div class="badge-sss">
-        <span>⚠</span>
-        <span>CẢNH BÁO CẤP ĐỘ SSS</span>
+      <div class="name-badge">⚡ Goverra</div>
+
+      <div class="panel" style="padding:18px 18px 16px;text-align:center;">
+        <p id="s1-dialogue" class="tw-cursor" style="margin:0;font-size:14.5px;line-height:1.6;font-weight:600;color:var(--text-main);min-height:72px;"></p>
       </div>
 
-      <div class="panel" style="padding: 22px 18px; text-align: center; margin-bottom: 20px;">
-        <h1 class="font-tactical" style="margin: 0 0 10px; font-size: 24px; line-height: 1.25; font-weight: 700; background: linear-gradient(90deg, #e2e8f0, #e3c273, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;">
-          PHÁT HIỆN ĐỒNG ĐỘI<br />ĐANG STRESS
-        </h1>
-        <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--steel);">
-          Hệ thống ghi nhận một chị đồng đội đang tới ngày + hơi mệt, lại còn bị một tên nào đó bận game không chơi cùng được.
-        </p>
-        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(192,132,252,0.22); display: flex; justify-content: space-between; font-size: 11px; color: rgba(184,199,220,0.75); font-family: 'Chakra Petch', sans-serif;">
-          <span>CHỈ THỊ: GIẢI CỨU TÂM TRẠNG</span>
-          <span style="color: var(--gold-bright);">MÃ: GV-SSS</span>
-        </div>
-      </div>
-
-      <button id="btn-start-mission" type="button" class="btn-gold">
-        ⚡ TIẾP NHẬN CHỈ THỊ
+      <button id="btn-s1-next" type="button" class="btn-primary" style="margin-top:4px;">
+        Tiếp tục
       </button>
     </section>
 
-    <!-- ==================== STAGE 2: MÀN TRA HỎI & RUNAWAY BUTTON ==================== -->
-    <section id="stage-2" class="stage" style="justify-content: flex-start; padding-top: max(48px, env(safe-area-inset-top)); gap: 12px;">
-      <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; font-family: 'Chakra Petch', sans-serif; font-size: 11px; color: var(--steel);">
-        <span>HỒ SƠ THẨM VẤN // 01</span>
-        <span style="color: var(--gold-bright); border: 1px solid rgba(201,162,75,0.45); border-radius: 999px; padding: 2px 9px;">ĐỘ CỌC: 99%</span>
-      </div>
-
-      <div style="display: flex; flex-direction: column; align-items: center; width: 100%; gap: 6px;">
-        <div id="stage2-bubble" class="speech-bubble" style="opacity: 0;">Đang quét tâm trạng...</div>
-        <div id="npc-stage2" class="npc-float" style="width: 168px; height: 168px;"></div>
-      </div>
-
-      <div id="dialogue-box" class="panel" style="padding: 16px 16px 14px; position: relative; cursor: pointer;">
-        <div class="font-tactical" style="position: absolute; top: -11px; left: 14px; background: linear-gradient(90deg, #581c87, var(--gold-dark)); border: 1px solid var(--gold-bright); border-radius: 6px; padding: 2px 10px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.05em;">
-          CHỈ HUY GOVERRA
+    <!-- ==================== STAGE 2: NÚT "VẪN ỔN, KHÔNG CỌC" NÉ 6 LẦN ==================== -->
+    <section id="stage-2" class="stage" style="justify-content:flex-start;padding-top:max(54px, env(safe-area-inset-top));">
+      <div style="width:100%;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--gold-bright);">
+          <span>Độ lì</span>
+          <span id="dodge-counter">0/6</span>
         </div>
-        <p id="dialogue-text" class="tw-cursor" style="margin: 4px 0 0; font-size: 14px; line-height: 1.55; font-weight: 600; color: #f1f5f9; min-height: 66px;"></p>
-        <div style="text-align: right; font-size: 10px; color: rgba(184,199,220,0.6); margin-top: 4px;">Chạm vào khung để hiện hết</div>
+        <div class="meter-track"><div id="dodge-meter" class="meter-fill"></div></div>
       </div>
 
-      <!-- Safe Button Zone -->
-      <div id="stage2-btn-zone" style="width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 4px;">
-        <button id="btn-honest" type="button" class="btn-primary-violet">
-          ⚡ Thật ra hơi mệt / cọc xíu
-        </button>
+      <div id="npc-stage2" class="npc-float" style="width:164px;height:164px;margin-top:6px;"></div>
 
-        <button id="btn-runaway" type="button" class="btn-steel" style="transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;">
-          Vẫn ổn, không cọc tí nào
+      <div class="name-badge" style="font-size:12px;padding:3px 14px;">Goverra</div>
+
+      <div class="panel" style="padding:16px 16px;text-align:center;">
+        <p id="s2-dialogue" style="margin:0;font-size:14.5px;line-height:1.55;font-weight:700;color:var(--text-main);min-height:46px;">
+          Khai thật đi, hôm nay trong người có đang cọc và mệt không?
+        </p>
+      </div>
+
+      <div id="s2-btn-anchor" style="width:100%;display:flex;justify-content:center;align-items:center;min-height:64px;margin-top:10px;">
+        <button id="btn-runaway" type="button" class="btn-secondary">
+          Vẫn ổn, không cọc
         </button>
       </div>
     </section>
 
-    <!-- ==================== STAGE 3: LƯỠI SÉT GOVERRA ==================== -->
+    <!-- ==================== STAGE 3: LƯỠI SÉT GOVERRA & HÌNH NHÂN 15 GIÂY ==================== -->
     <section id="stage-3" class="stage">
       <canvas id="game-canvas"></canvas>
+      <div id="urgent-border"></div>
 
-      <!-- Minimal Tactical HUD -->
       <div class="game-hud">
-        <div class="hud-card" style="min-width: 96px;">
-          <div style="font-size: 10px; color: var(--steel); font-family: 'Chakra Petch', sans-serif;">ĐIỂM SỐ</div>
-          <div id="hud-score" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--gold-bright); line-height: 1.1;">0</div>
+        <div class="hud-card" style="min-width:102px;">
+          <div id="hud-left-label" style="font-size:10px;color:var(--text-muted);font-weight:700;">ĐIỂM SỐ</div>
+          <div id="hud-left-val" style="font-size:21px;font-weight:800;color:var(--gold-bright);line-height:1.15;">0</div>
           <div id="hud-combo" class="combo-pill">x2 COMBO</div>
         </div>
 
-        <div class="hud-card" style="flex: 1; max-width: 210px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; font-family: 'Chakra Petch', sans-serif; font-size: 10.5px;">
-            <span id="hud-phase-label" style="color: var(--violet-bright); font-weight: 700;">NỘ SÉT</span>
-            <span id="hud-timer" style="color: var(--gold-bright); font-weight: 700;">18s</span>
+        <div class="hud-card" style="flex:1;max-width:210px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+            <span id="hud-phase-title" style="color:var(--violet-soft);">NĂNG LƯỢNG SÉT</span>
+            <span id="hud-timer" style="color:var(--gold-bright);">20s</span>
           </div>
-          <div class="fever-bar-bg">
-            <div id="hud-fever-fill" class="fever-bar-fill"></div>
+          <div class="meter-track" style="margin-top:4px;height:9px;">
+            <div id="hud-energy-fill" class="meter-fill"></div>
           </div>
         </div>
       </div>
 
-      <!-- Phase Banner -->
       <div id="phase-banner">
-        <div class="banner-stripe">
-          <div id="banner-sub" class="font-tactical" style="font-size: 12px; color: var(--gold-bright); letter-spacing: 0.12em; font-weight: 700;">GIAI ĐOẠN 1</div>
-          <div id="banner-title" class="font-tactical" style="font-size: 22px; line-height: 1.25; font-weight: 700; color: #fff; margin-top: 4px;">QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!</div>
-          <div id="banner-guide" class="swipe-guide-hand">👆</div>
+        <div class="banner-box">
+          <div id="banner-sub" style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:var(--gold-bright);">LƯỠI SÉT GOVERRA</div>
+          <div id="banner-title" style="font-size:21px;font-weight:900;color:#fff;margin-top:4px;line-height:1.3;">QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!</div>
         </div>
       </div>
 
-      <!-- Live Goverra Reaction Avatar -->
-      <div id="game-npc-dock">
-        <div id="game-npc-toast">Buff ấm bụng!</div>
-        <div id="game-npc-avatar" class="npc-float"></div>
+      <!-- Post-Pinata K.O. Summary Overlay -->
+      <div id="ko-overlay">
+        <div class="panel" style="max-width:360px;padding:20px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:var(--gold-bright);">⚡ K.O. — QUÉT SẠCH 100% STRESS!</div>
+          <div id="npc-ko" class="npc-float" style="width:136px;height:136px;"></div>
+          <div style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(216,180,254,0.25);border-radius:12px;padding:8px 4px;">
+              <div style="font-size:10px;color:var(--text-muted);">Đã chém</div>
+              <div id="ko-hits" style="font-size:18px;font-weight:800;color:var(--violet-soft);">0</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(216,180,254,0.25);border-radius:12px;padding:8px 4px;">
+              <div style="font-size:10px;color:var(--text-muted);">Combo max</div>
+              <div id="ko-combo" style="font-size:18px;font-weight:800;color:var(--gold-bright);">x0</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(216,180,254,0.25);border-radius:12px;padding:8px 4px;">
+              <div style="font-size:10px;color:var(--text-muted);">Hạng</div>
+              <div style="font-size:18px;font-weight:900;color:#fff;">SSS+</div>
+            </div>
+          </div>
+          <button id="btn-to-gift" type="button" class="btn-gold">🎁 Mở quà tiếp tế</button>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== STAGE 4: VICTORY, RECEIPT & SCRATCH CARD ==================== -->
-    <section id="stage-4" class="stage" style="justify-content: flex-start; gap: 14px; padding-top: max(36px, env(safe-area-inset-top)); padding-bottom: 42px;">
-      <!-- Victory Header -->
-      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; width: 100%;">
-        <div class="badge-sss" style="margin-bottom: 2px;">👑 NHIỆM VỤ HOÀN TẤT</div>
-        <h2 class="font-tactical" style="margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: 0.05em; background: linear-gradient(180deg, #fff6cf 0%, var(--gold-bright) 52%, var(--gold-dark) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(201,162,75,0.45));">
-          VICTORY!
-        </h2>
-        <div class="font-tactical" style="padding: 4px 16px; border-radius: 999px; background: linear-gradient(90deg, #6b21a8, var(--violet), #8f6b24); border: 1.5px solid var(--gold-bright); font-size: 13px; font-weight: 700; color: #fff;">
-          🏆 MVP: CHỊ
+    <!-- ==================== STAGE 4: HỘP QUÀ SLOW-MOTION → BÙM MỞ RA ==================== -->
+    <section id="stage-4" class="stage" style="justify-content:center;">
+      <div id="gift-scene">
+        <div style="text-align:center;">
+          <div style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:var(--gold-bright);text-transform:uppercase;">Phần thưởng sau trận chiến</div>
+          <h2 style="margin:6px 0 0;font-size:22px;font-weight:900;color:#fff;">Có một hộp quà cho chị</h2>
         </div>
-        <div id="npc-stage4" class="npc-float" style="width: 152px; height: 152px; margin-top: 2px;"></div>
-      </div>
 
-      <!-- Real Run Stat Chips -->
-      <div style="width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
-          <div style="font-size: 10px; color: var(--steel);">Stress đã chém</div>
-          <div id="stat-sliced" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--violet-bright);">0</div>
-        </div>
-        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
-          <div style="font-size: 10px; color: var(--steel);">Combo cao nhất</div>
-          <div id="stat-combo" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--gold-bright);">x0</div>
-        </div>
-        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
-          <div style="font-size: 10px; color: var(--steel);">Phát xả giận</div>
-          <div id="stat-slaps" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--violet-neon);">0</div>
-        </div>
-      </div>
-
-      <!-- Thermal Receipt -->
-      <div style="width: 100%;">
-        <div class="receipt-slot"><div class="receipt-slot-inner"></div></div>
-        <div class="receipt-clip">
-          <div id="receipt-paper" class="receipt-paper">
-            <div style="padding: 14px 14px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55;">
-              <div style="text-align: center; border-bottom: 1.5px dashed #a8a29e; padding-bottom: 8px; margin-bottom: 8px;">
-                <div style="font-weight: 900; font-size: 13px; color: #1c1917;">HÓA ĐƠN ĐỀN BÙ TÂM TRẠNG</div>
-                <div style="font-size: 10px; color: #6b21a8; font-weight: 700;">TỔNG HÀNH DINH GOVERRA</div>
-                <div id="receipt-time" style="font-size: 10px; color: #78716c;">--/--/2026 --:--</div>
-              </div>
-
-              <div style="display: flex; flex-direction: column; gap: 6px; border-bottom: 1.5px dashed #a8a29e; padding-bottom: 8px; margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; gap: 8px;">
-                  <span id="rc-line-1">Chém bay 0 cục stress</span>
-                  <strong style="white-space: nowrap;">0đ</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; gap: 8px;">
-                  <span id="rc-line-2">Tác động vật lý 0 phát</span>
-                  <strong style="color: #7e22ce; white-space: nowrap;">ĐÁNG ĐỜI</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; gap: 8px;">
-                  <span>Nhắc uống nước ấm</span>
-                  <strong style="white-space: nowrap;">MIỄN PHÍ</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; gap: 8px;">
-                  <span>Trạng thái tâm trạng</span>
-                  <strong style="color: #8f6b24; white-space: nowrap;">HẾT CỌC +100%</strong>
-                </div>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <strong style="font-size: 12px;">TỔNG THANH TOÁN:</strong>
-                <strong style="font-size: 16px; color: #6b21a8;">0 VNĐ</strong>
-              </div>
-              <div style="text-align: center; font-size: 10px; color: #57534e; margin-top: 2px; font-style: italic;">
-                "Nay nghỉ sớm nha, mai lại chiến tiếp!"
-              </div>
+        <div id="gift-box" class="gift-wrap" role="button" aria-label="Chạm để mở quà">
+          <div class="gift-core-glow"></div>
+          <div class="gift-lid">
+            <div class="gift-lid-ribbon"></div>
+            <div class="gift-bow">
+              <div class="bow-loop"></div>
+              <div class="bow-gem"></div>
+              <div class="bow-loop right"></div>
             </div>
-            <div class="receipt-zigzag"></div>
+          </div>
+          <div class="gift-body">
+            <div class="gift-ribbon-v"></div>
           </div>
         </div>
+
+        <button id="btn-open-gift" type="button" class="btn-gold" style="max-width:240px;">
+          ✨ Chạm để mở quà
+        </button>
       </div>
 
-      <!-- Scratch-Off Bonus Card -->
-      <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-        <div class="font-tactical" style="text-align: center; font-size: 12px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.06em;">
-          🎁 THẺ CÀO BÙ KÈO BÍ MẬT
-        </div>
-        <div id="scratch-wrap" class="scratch-wrap">
-          <div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 700; color: var(--gold-bright); margin-bottom: 4px;">
-            VOUCHER: 1 KÈO CHƠI GAME MIỄN PHÍ
-          </div>
-          <div style="font-size: 11.5px; line-height: 1.45; color: #f1f5f9;">
-            Áp dụng bất cứ hôm nào chị khỏe &amp; rảnh. Thủ phạm bận game bắt buộc vào đúng giờ, cấm viện cớ!
-          </div>
-          <div style="font-size: 10.5px; color: var(--violet-bright); margin-top: 6px; font-weight: 600;">
-            P/s: Nay nghỉ sớm, ăn uống ấm áp cho đỡ mệt nha!
-          </div>
-          <canvas id="scratch-canvas"></canvas>
-        </div>
-      </div>
+      <!-- Revealed Care Card -->
+      <div id="gift-card-wrap">
+        <div id="npc-stage4" class="npc-float" style="width:144px;height:144px;"></div>
 
-      <!-- Action Buttons -->
-      <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
-        <button id="btn-replay-game" type="button" class="btn-gold" style="font-size: 13px; padding: 13px 10px;">
-          ⚔️ CHƠI LẠI XẢ TIẾP
-        </button>
-        <button id="btn-restart-all" type="button" class="btn-steel" style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; padding: 13px 10px;">
-          ↺ XEM LẠI TỪ ĐẦU
-        </button>
+        <div class="panel" style="padding:20px 18px;">
+          <div style="text-align:center;margin-bottom:6px;">
+            <div class="name-badge" style="font-size:11px;padding:3px 12px;margin-bottom:8px;">✨ Goverra</div>
+            <h3 id="gift-title" style="margin:0;font-size:19px;font-weight:900;color:var(--gold-bright);"></h3>
+          </div>
+
+          <div id="gift-lines" class="care-list"></div>
+
+          <p id="gift-closing" style="margin:10px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:var(--violet-soft);"></p>
+        </div>
+
+        <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button id="btn-replay-gift" type="button" class="btn-gold" style="font-size:13.5px;padding:12px 10px;">
+            🎁 Mở lại hộp quà
+          </button>
+          <button id="btn-restart-all" type="button" class="btn-secondary" style="font-size:13.5px;padding:12px 10px;">
+            ↺ Chơi lại từ đầu
+          </button>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== STICKER UPLOAD MODAL ==================== -->
-  <div id="sticker-modal" class="modal-backdrop">
-    <div class="panel" style="max-width: 370px; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="font-tactical" style="margin: 0; font-size: 14px; color: var(--gold-bright);">⚙️ STICKER GOVERRA CHIBI</h3>
-        <button id="modal-close" type="button" class="btn-steel" style="padding: 4px 10px; font-size: 12px;">✕</button>
+  <!-- Edit Modal (Only shown when ?edit=1 is in URL) -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="panel" style="max-width:360px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:var(--gold-bright);font-size:14px;">⚙️ Thử sticker Goverra Chibi</strong>
+        <button id="modal-close" type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;">✕</button>
       </div>
-      <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--steel);">
-        Tải 3 ảnh PNG chibi Goverra để xem thử ngay (tự nén vừa bộ nhớ máy). Khi up lên web bạn có thể dán link ảnh vào <code style="color: var(--gold-bright);">CUSTOM_STICKERS</code> đầu thẻ &lt;script&gt;.
-      </p>
-      <label style="font-size: 12px; font-weight: 700;">1. Pose Intro (nghiêm túc):
-        <input id="file-intro" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
-      </label>
-      <label style="font-size: 12px; font-weight: 700;">2. Pose Buff (cầm cốc nước ấm):
-        <input id="file-buff" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
-      </label>
-      <label style="font-size: 12px; font-weight: 700;">3. Pose Victory (giơ ngón cái):
-        <input id="file-victory" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
-      </label>
-      <div style="display: flex; gap: 8px; margin-top: 4px;">
-        <button id="modal-reset" type="button" class="btn-steel" style="flex: 1; font-size: 12px; padding: 9px;">Dùng SVG gốc</button>
-        <button id="modal-done" type="button" class="btn-primary-violet" style="flex: 1; font-size: 12px; padding: 9px;">Xong</button>
+      <label style="font-size:12px;">intro.png: <input id="file-intro" type="file" accept="image/*" style="display:block;margin-top:4px;font-size:11px;width:100%;"/></label>
+      <label style="font-size:12px;">buff.png: <input id="file-buff" type="file" accept="image/*" style="display:block;margin-top:4px;font-size:11px;width:100%;"/></label>
+      <label style="font-size:12px;">victory.png: <input id="file-victory" type="file" accept="image/*" style="display:block;margin-top:4px;font-size:11px;width:100%;"/></label>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button id="modal-reset" type="button" class="btn-secondary" style="flex:1;padding:8px;font-size:12px;">Dùng SVG gốc</button>
+        <button id="modal-done" type="button" class="btn-primary" style="flex:1;padding:8px;font-size:12px;">Xong</button>
       </div>
     </div>
   </div>
 
   <script>
     /* =====================================================================
-     * CẤU HÌNH STICKER GOVERRA CHIBI
-     * Dán link/đường dẫn file PNG vào 3 dòng dưới khi deploy GitHub Pages
+     * CẤU HÌNH DỄ CHỈNH SỬA
      * ===================================================================== */
     const CUSTOM_STICKERS = {
       intro: "./intro.png",
@@ -908,28 +856,51 @@
       victory: "./victory.png"
     };
 
-    const STORAGE_KEY = 'goverra_chibi_stickers_v2';
-    let stickerState = { ...CUSTOM_STICKERS };
-    try {
-      const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (cached.intro && !stickerState.intro) stickerState.intro = cached.intro;
-      if (cached.buff && !stickerState.buff) stickerState.buff = cached.buff;
-      if (cached.victory && !stickerState.victory) stickerState.victory = cached.victory;
-    } catch (_) {}
+    const DODGE_COUNT_TARGET = 6;
+    const DODGE_COOLDOWN = 420;
+    const TRANSFORM_COOLDOWN = 650;
+    const PINATA_DURATION = 15;
 
-    /* ================= INLINE SVG CHIBI GOVERRA (EXACT PALETTE) ================= */
+    const GIFT_MESSAGE = {
+      title: "Gói tiếp tế đặc biệt dành cho chị",
+      lines: [
+        "Hôm nay tới ngày mệt mỏi và stress rồi, vất vả cho chị nhé.",
+        "☕ Nhớ làm ngay một cốc nước ấm cho dịu bụng, tối nay cố gắng đi ngủ sớm một chút nha.",
+        "🧣 Sáng mai đi dạy nhớ mặc thật ấm vô, gió lạnh giữ sức khỏe còn đứng lớp với tụi nhỏ (giọng mà khản là hết hét được đó!).",
+        "🎮 Còn chuyện game thì không phải vội, hôm nào chị khỏe hẳn rồi lại vào chiến tiếp."
+      ],
+      closing: "Chúc chị tối nay thật êm và mai lên lớp thật vui ✨"
+    };
+
+    // Show gear icon only if ?edit=1 is present in URL
+    const isEditMode = new URLSearchParams(window.location.search).get('edit') === '1';
+    if (isEditMode) {
+      document.getElementById('gear-btn').style.display = 'inline-flex';
+    }
+
+    const STORAGE_KEY = 'goverra_chibi_edit_v3';
+    let stickerState = { ...CUSTOM_STICKERS };
+    if (isEditMode) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (cached.intro) stickerState.intro = cached.intro;
+        if (cached.buff) stickerState.buff = cached.buff;
+        if (cached.victory) stickerState.victory = cached.victory;
+      } catch (_) {}
+    }
+
+    /* ================= INLINE SVG FALLBACK (EXACT GOVERRA PALETTE) ================= */
     function buildGoverraSvg(pose = 'intro') {
       const isBuff = pose === 'buff';
       const isWin = pose === 'victory';
 
-      // Expressions
       let eyes = `
         <ellipse cx="83" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
         <ellipse cx="117" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
-        <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
-        <ellipse cx="117" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
-        <circle cx="84.5" cy="94" r="2.2" fill="#f5e6ba"/>
-        <circle cx="118.5" cy="94" r="2.2" fill="#f5e6ba"/>
+        <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8c6a22"/>
+        <ellipse cx="117" cy="96.5" rx="4.2" ry="4.8" fill="#8c6a22"/>
+        <circle cx="84.5" cy="94" r="2.2" fill="#f7ebd0"/>
+        <circle cx="118.5" cy="94" r="2.2" fill="#f7ebd0"/>
         <path d="M74 86 L91 90" stroke="#2d2438" stroke-width="2.8" stroke-linecap="round"/>
         <path d="M126 86 L109 90" stroke="#2d2438" stroke-width="2.8" stroke-linecap="round"/>
       `;
@@ -938,8 +909,8 @@
       if (isBuff) {
         eyes = `
           <ellipse cx="83" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
-          <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
-          <circle cx="84.5" cy="94" r="2.2" fill="#f5e6ba"/>
+          <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8c6a22"/>
+          <circle cx="84.5" cy="94" r="2.2" fill="#f7ebd0"/>
           <path d="M110 97 Q117 90 124 97" stroke="#231738" stroke-width="3.2" fill="none" stroke-linecap="round"/>
           <path d="M74 86 L90 88" stroke="#2d2438" stroke-width="2.5" stroke-linecap="round"/>
         `;
@@ -958,29 +929,24 @@
         mouth = `<path d="M92 108 Q101 116 110 107" stroke="#4c2c38" stroke-width="2.4" fill="#fff5eb" stroke-linecap="round"/>`;
       }
 
-      // Hooked purple lightning cane (signature weapon)
       const cane = `
         <g transform="${isBuff ? 'rotate(16 144 130)' : isWin ? 'rotate(-8 148 130)' : ''}">
           <line x1="146" y1="84" x2="146" y2="180" stroke="#2c2046" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="146" y1="84" x2="146" y2="180" stroke="#8f6b24" stroke-width="1.4" stroke-dasharray="10 14"/>
-          <!-- Hook head -->
+          <line x1="146" y1="84" x2="146" y2="180" stroke="#8c6a22" stroke-width="1.4" stroke-dasharray="10 14"/>
           <path d="M146 86 C132 84 128 66 138 56 C146 48 160 54 156 66 C152 62 146 60 143 66 C140 72 144 77 150 78"
             fill="#2b1e44" stroke="#c9a24b" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- Glowing violet crystal -->
-          <polygon points="145,58 152,69 145,80 138,69" fill="#c084fc" stroke="#f5d0fe" stroke-width="1.3"/>
-          <!-- Lightning arcs -->
-          <path d="M132 54 L125 63 L131 66 L124 76" stroke="#e879f9" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path d="M159 56 L166 64 L158 70 L165 78" stroke="#c084fc" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <polygon points="145,58 152,69 145,80 138,69" fill="#a855f7" stroke="#f5d0fe" stroke-width="1.3"/>
+          <path d="M132 54 L125 63 L131 66 L124 76" stroke="#d8b4fe" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M159 56 L166 64 L158 70 L165 78" stroke="#a855f7" stroke-width="1.8" fill="none" stroke-linecap="round"/>
         </g>
       `;
 
-      // Optional left-side prop (warm steaming mug or thumbs-up)
       const leftProp = isBuff
         ? `<g transform="translate(36,118)">
              <rect x="0" y="12" width="26" height="24" rx="5" fill="#2b1a44" stroke="#c9a24b" stroke-width="2.4"/>
              <path d="M0 16 Q-7 16 -7 23 Q-7 30 0 30" stroke="#c9a24b" stroke-width="2.4" fill="none"/>
-             <polygon points="13,18 17,24 13,30 9,24" fill="#c084fc"/>
-             <path d="M7 7 Q5 1 9 -4 M17 7 Q15 0 19 -5" stroke="#e2e8f0" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85"/>
+             <polygon points="13,18 17,24 13,30 9,24" fill="#d8b4fe"/>
+             <path d="M7 7 Q5 1 9 -4 M17 7 Q15 0 19 -5" stroke="#e8eef7" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.9"/>
            </g>`
         : isWin
         ? `<g transform="translate(46,120)">
@@ -991,58 +957,36 @@
 
       return `
       <svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible;">
-        <!-- Flowing dark tattered ribbon capes -->
         <path d="M72 132 Q44 148 34 176 L46 174 Q58 152 78 140 Z" fill="#1b142c" stroke="#4c3a6e" stroke-width="1.6"/>
         <path d="M128 132 Q156 148 166 176 L154 174 Q142 152 122 140 Z" fill="#1b142c" stroke="#4c3a6e" stroke-width="1.6"/>
-
-        <!-- Muted ash-blonde side braid -->
         <path d="M68 96 Q58 118 64 144 Q68 152 72 144 Q68 122 76 100 Z" fill="#c7bc9b" stroke="#5d533d" stroke-width="2"/>
         <path d="M63 114 L70 117 M63 125 L70 128 M64 136 L71 138" stroke="#5d533d" stroke-width="1.4"/>
-
-        <!-- Double-breasted cool steel-slate bodysuit -->
         <path d="M76 128 L124 128 L131 174 Q100 181 69 174 Z" fill="#b8c7dc" stroke="#2a2440" stroke-width="2.6" stroke-linejoin="round"/>
         <path d="M78 128 L122 128 L119 144 L81 144 Z" fill="#231a3a"/>
-        <!-- 6 small antique-gold buttons -->
         <circle cx="92" cy="149" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
         <circle cx="108" cy="149" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
         <circle cx="92" cy="159" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
         <circle cx="108" cy="159" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
         <circle cx="92" cy="169" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
         <circle cx="108" cy="169" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
-
-        <!-- Dark charcoal-plum fur collar -->
-        <path d="M62 128 Q72 114 86 121 Q100 113 114 121 Q128 114 138 128 Q128 139 100 135 Q72 139 62 128 Z"
-          fill="#241c30" stroke="#8f6b24" stroke-width="2"/>
-
-        <!-- Deep-purple & antique-gold pauldrons -->
+        <path d="M62 128 Q72 114 86 121 Q100 113 114 121 Q128 114 138 128 Q128 139 100 135 Q72 139 62 128 Z" fill="#241c30" stroke="#8c6a22" stroke-width="2"/>
         <path d="M52 133 L76 123 L75 140 L55 144 Z" fill="#2e1e4d" stroke="#c9a24b" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="M148 133 L124 123 L125 140 L145 144 Z" fill="#2e1e4d" stroke="#c9a24b" stroke-width="2.2" stroke-linejoin="round"/>
         <polygon points="64,131 68,136 64,140 60,136" fill="#a855f7"/>
         <polygon points="136,131 140,136 136,140 132,136" fill="#a855f7"/>
-
-        <!-- Face (cool ivory, no rosy pastel cheeks) -->
         <circle cx="100" cy="95" r="36" fill="#f3e1d6" stroke="#241c30" stroke-width="2.4"/>
-
-        <!-- Signature dark-purple mark under her RIGHT eye (viewer's left) -->
         <path d="M74 103 L82 106 L79 114 L75 109 Z" fill="#4c1d95" opacity="0.88"/>
         <path d="M72 107 L76 111" stroke="#3b0764" stroke-width="1.4" stroke-linecap="round"/>
-
-        <!-- Muted cool ash-blonde hair -->
-        <path d="M64 93 C62 60 80 50 100 50 C120 50 138 60 136 93 C128 76 118 72 109 85 C100 71 89 70 80 85 C73 78 68 81 64 93 Z"
-          fill="#d2c7a8" stroke="#5d533d" stroke-width="2" stroke-linejoin="round"/>
-
+        <path d="M64 93 C62 60 80 50 100 50 C120 50 138 60 136 93 C128 76 118 72 109 85 C100 71 89 70 80 85 C73 78 68 81 64 93 Z" fill="#d2c7a8" stroke="#5d533d" stroke-width="2" stroke-linejoin="round"/>
         ${eyes}
         ${mouth}
-
-        <!-- Dark midnight-indigo peaked commander cap with antique-gold wing horns -->
         <g>
           <path d="M54 63 Q100 32 146 63 L137 72 Q100 58 63 72 Z" fill="#1b1530" stroke="#c9a24b" stroke-width="2.4" stroke-linejoin="round"/>
           <path d="M55 59 L37 43 L62 52 Z" fill="#c9a24b" stroke="#5b4312" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M145 59 L163 43 L138 52 Z" fill="#c9a24b" stroke="#5b4312" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M63 70 Q100 60 137 70 Q100 81 63 70 Z" fill="#0d0919" stroke="#524670" stroke-width="1.8"/>
-          <polygon points="100,43 107,54 100,64 93,54" fill="#c084fc" stroke="#e3c273" stroke-width="1.8"/>
+          <polygon points="100,43 107,54 100,64 93,54" fill="#d8b4fe" stroke="#e6c670" stroke-width="1.8"/>
         </g>
-
         ${leftProp}
         ${cane}
       </svg>`;
@@ -1052,316 +996,305 @@
       const el = document.getElementById(elId);
       if (!el) return;
       const src = stickerState[pose];
-      if (src) {
-        el.innerHTML = `<img src="${src}" alt="Goverra Chibi ${pose}" style="width:100%;height:100%;object-fit:contain;display:block;" />`;
-      } else {
+      if (!src) {
         el.innerHTML = buildGoverraSvg(pose);
+        return;
       }
+      el.innerHTML = `<img src="${src}" alt="Goverra ${pose}" style="width:100%;height:100%;object-fit:contain;display:block;" />`;
+      const img = el.querySelector('img');
+      img.addEventListener('error', () => {
+        el.innerHTML = buildGoverraSvg(pose);
+      }, { once: true });
     }
 
-    function refreshNpcs(stage3Pose = 'intro') {
-      renderNpc('npc-stage2', 'intro');
-      renderNpc('game-npc-avatar', stage3Pose);
-      renderNpc('npc-stage4', 'victory');
+    function refreshAllNpcs() {
+      renderNpc('npc-stage1', 'intro');
+      renderNpc('npc-stage2', morphed ? 'buff' : 'intro');
+      renderNpc('npc-ko', 'victory');
+      renderNpc('npc-stage4', 'buff');
     }
 
-    /* ================= AMBIENT MICRO-SPARKS ================= */
-    (function initAmbientSparks() {
-      const wrap = document.getElementById('ambient-sparks');
-      const colors = ['#c084fc', '#e3c273', '#9333ea', '#e879f9'];
-      for (let i = 0; i < 18; i++) {
-        const s = document.createElement('div');
-        s.className = 'micro-spark';
-        const size = 2 + Math.random() * 3.5;
-        s.style.width = `${size}px`;
-        s.style.height = `${size}px`;
-        s.style.left = `${Math.random() * 100}%`;
-        s.style.background = colors[i % colors.length];
-        s.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
-        s.style.animationDuration = `${7 + Math.random() * 9}s`;
-        s.style.animationDelay = `${-Math.random() * 12}s`;
-        wrap.appendChild(s);
-      }
-    })();
-
-    /* ================= PROCEDURAL WEB AUDIO ENGINE ================= */
+    /* ================= WEB AUDIO API (SAFE FOR iOS SAFARI) ================= */
     const SFX = (() => {
       let ctx = null;
       let enabled = true;
 
       function ensure() {
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          ctx = new AC();
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        } catch (_) {
+          return null;
         }
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        return ctx;
       }
 
       function tone(freq, dur = 0.14, type = 'sine', vol = 0.08, endFreq = null) {
         if (!enabled) return;
-        const c = ensure();
-        if (!c) return;
-        const now = c.currentTime;
-        const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(freq, now);
-        if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + dur);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        o.connect(g);
-        g.connect(c.destination);
-        o.start(now);
-        o.stop(now + dur + 0.02);
+        try {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, now);
+          if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(g);
+          g.connect(c.destination);
+          o.start(now);
+          o.stop(now + dur + 0.02);
+        } catch (_) {}
       }
 
       return {
         unlock() { ensure(); },
         toggle() { enabled = !enabled; return enabled; },
-        radar() { tone(880, 0.09, 'sine', 0.05, 660); },
         thunder() {
-          tone(105, 0.48, 'sawtooth', 0.11, 36);
-          setTimeout(() => tone(520, 0.25, 'triangle', 0.08, 180), 90);
-          setTimeout(() => tone(784, 0.35, 'sine', 0.08), 160);
+          tone(100, 0.45, 'sawtooth', 0.1, 36);
+          setTimeout(() => tone(520, 0.24, 'triangle', 0.075, 190), 85);
+          setTimeout(() => tone(784, 0.3, 'sine', 0.07), 150);
         },
         zap() {
-          tone(960, 0.09, 'sawtooth', 0.075, 220);
-          tone(1280, 0.06, 'square', 0.035, 340);
+          tone(940, 0.09, 'sawtooth', 0.07, 240);
+          tone(1320, 0.05, 'square', 0.03, 360);
         },
         slash(combo = 1) {
-          const base = 440 + Math.min(combo, 12) * 38;
-          tone(base, 0.11, 'triangle', 0.09, base * 1.45);
-          tone(base * 1.5, 0.07, 'sine', 0.05, base * 0.8);
+          const b = 420 + Math.min(combo, 14) * 34;
+          tone(b, 0.1, 'triangle', 0.085, b * 1.45);
         },
-        whoosh() {
-          tone(360, 0.08, 'sine', 0.03, 190);
+        bonk(combo = 1) {
+          const b = 220 + Math.min(combo, 20) * 14;
+          tone(b, 0.11, 'triangle', 0.11, 78);
         },
         warmBuff() {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            setTimeout(() => tone(f, 0.28, 'sine', 0.075), i * 55);
-          });
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'sine', 0.07), i * 55));
         },
-        bonk() {
-          tone(190, 0.12, 'triangle', 0.13, 68);
-          setTimeout(() => tone(410, 0.07, 'sine', 0.07, 130), 40);
+        tick() { tone(1080, 0.03, 'square', 0.04); },
+        giftBuildup() {
+          try {
+            const c = ensure();
+            if (!c || !enabled) return;
+            const now = c.currentTime;
+            const o = c.createOscillator();
+            const g = c.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(120, now);
+            o.frequency.exponentialRampToValueAtTime(880, now + 1.9);
+            g.gain.setValueAtTime(0.01, now);
+            g.gain.exponentialRampToValueAtTime(0.11, now + 1.85);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.05);
+            o.connect(g);
+            g.connect(c.destination);
+            o.start(now);
+            o.stop(now + 2.1);
+          } catch (_) {}
         },
-        tick() { tone(1020, 0.024, 'square', 0.028); },
-        confetti() {
-          [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.06), i * 35));
-        },
-        victory() {
-          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-            setTimeout(() => tone(f, 0.4, 'triangle', 0.095), i * 90);
+        giftBoom() {
+          tone(88, 0.55, 'sawtooth', 0.13, 28);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.52, 'triangle', 0.085), 60 + i * 75);
           });
         }
       };
     })();
 
-    document.getElementById('audio-toggle').addEventListener('click', () => {
+    document.getElementById('audio-btn').addEventListener('click', () => {
       const on = SFX.toggle();
       document.getElementById('audio-icon').textContent = on ? '🔊' : '🔇';
-      document.getElementById('audio-label').textContent = on ? 'SFX' : 'TẮT';
+      document.getElementById('audio-text').textContent = on ? 'SFX' : 'TẮT';
     });
 
-    /* ================= VISUAL UTILS ================= */
-    function flashScreen(ms = 90) {
-      const f = document.getElementById('flash-overlay');
-      f.style.opacity = '0.82';
-      setTimeout(() => { f.style.opacity = '0'; }, ms);
+    /* ================= AMBIENT DUST + CONFETTI FX CANVAS ================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let fxW = window.innerWidth, fxH = window.innerHeight;
+    let timeScale = 1; // Slow-motion multiplier for Stage 4!
+    let dust = [];
+    let confetti = [];
+
+    function resizeFx() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxW = window.innerWidth;
+      fxH = window.innerHeight;
+      fxCanvas.width = Math.floor(fxW * dpr);
+      fxCanvas.height = Math.floor(fxH * dpr);
+      fxCanvas.style.width = `${fxW}px`;
+      fxCanvas.style.height = `${fxH}px`;
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    for (let i = 0; i < 34; i++) {
+      dust.push({
+        x: Math.random() * fxW,
+        y: Math.random() * fxH,
+        r: 1 + Math.random() * 2.4,
+        vy: -(12 + Math.random() * 24),
+        vx: (Math.random() - 0.5) * 10,
+        color: i % 2 === 0 ? '#d8b4fe' : '#e6c670',
+        alpha: 0.25 + Math.random() * 0.55
+      });
     }
 
-    function shakeEl(level = 'sm') {
+    function burstConfetti(ox, oy, count = 90, slowInitial = false) {
+      const palette = ['#a855f7', '#d8b4fe', '#e6c670', '#c9a24b', '#e8eef7'];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = (slowInitial ? 120 : 160) + Math.random() * (slowInitial ? 280 : 340);
+        confetti.push({
+          x: ox, y: oy,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - (slowInitial ? 140 : 190),
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 8,
+          color: palette[i % palette.length],
+          star: i % 5 === 0,
+          life: 1,
+          decay: slowInitial ? 0.16 + Math.random() * 0.1 : 0.3 + Math.random() * 0.2
+        });
+      }
+    }
+
+    let lastFxTs = performance.now();
+    function fxLoop(ts) {
+      const dt = Math.min(0.05, (ts - lastFxTs) / 1000 || 0.016) * timeScale;
+      lastFxTs = ts;
+      fxCtx.clearRect(0, 0, fxW, fxH);
+
+      for (const p of dust) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y < -10) { p.y = fxH + 10; p.x = Math.random() * fxW; }
+        if (p.x < -10) p.x = fxW + 10;
+        if (p.x > fxW + 10) p.x = -10;
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.vy += 260 * dt;
+        c.rot += c.vrot * dt;
+        c.life -= c.decay * dt;
+        if (c.life <= 0 || c.y > fxH + 40) { confetti.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, c.life);
+        fxCtx.translate(c.x, c.y);
+        fxCtx.rotate(c.rot);
+        fxCtx.fillStyle = c.color;
+        if (c.star) {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, c.size * 0.55, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else {
+          fxCtx.fillRect(-c.size / 2, -c.size * 0.3, c.size, c.size * 0.6);
+        }
+        fxCtx.restore();
+      }
+
+      fxCtx.globalAlpha = 1;
+      requestAnimationFrame(fxLoop);
+    }
+    requestAnimationFrame(fxLoop);
+
+    /* ================= HELPERS ================= */
+    function flashScreen(ms = 90) {
+      const f = document.getElementById('flash-overlay');
+      f.style.opacity = '0.86';
+      setTimeout(() => { f.style.opacity = '0'; }, ms);
+    }
+    function shakeApp(lg = false) {
       const el = document.getElementById('app');
       el.classList.remove('shake-sm', 'shake-lg');
       void el.offsetWidth;
-      el.classList.add(level === 'lg' ? 'shake-lg' : 'shake-sm');
+      el.classList.add(lg ? 'shake-lg' : 'shake-sm');
     }
-
-    const stages = ['stage-1', 'stage-2', 'stage-3', 'stage-4'];
     function goStage(id) {
-      stages.forEach(s => document.getElementById(s).classList.remove('active'));
+      ['stage-1', 'stage-2', 'stage-3', 'stage-4'].forEach(s => {
+        document.getElementById(s).classList.remove('active');
+      });
       document.getElementById(id).classList.add('active');
-      document.body.classList.toggle('no-select', id === 'stage-3');
+      document.body.classList.toggle('lock-game', id === 'stage-3');
       if (id !== 'stage-3') window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    /* ================= STAGE 1: BOOT ================= */
-    document.getElementById('btn-start-mission').addEventListener('click', () => {
-      SFX.unlock();
-      SFX.thunder();
-      flashScreen(110);
-      shakeEl('lg');
-      navigator.vibrate?.([30, 40, 20]);
-      goStage('stage-2');
-      startTypewriter();
-    });
-
-    /* ================= STAGE 2: TYPEWRITER & 4-DODGE RUNAWAY BUTTON ================= */
-    const DIALOGUE_STR = "Chào chị! Tôi là Chỉ Huy Goverra — được cử tới đền bù vụ nãy bận game. Khai thật đi, hôm nay chị có đang hơi cọc với mệt không?";
-    let twTimer = null;
-    let twFinished = false;
-
-    function startTypewriter() {
-      const el = document.getElementById('dialogue-text');
+    /* ================= STAGE 1: TYPEWRITER ================= */
+    const S1_TEXT = "Tín hiệu khẩn cấp! Nghe đồn hôm nay có người hơi căng thẳng và đến ngày mệt mỏi. Tui ghé qua phụ dẹp gọn đám stress đây.";
+    let s1TwTimer = null;
+    function startS1Typewriter() {
+      const el = document.getElementById('s1-dialogue');
       el.textContent = '';
       el.classList.add('tw-cursor');
-      twFinished = false;
       let i = 0;
-      clearInterval(twTimer);
-      twTimer = setInterval(() => {
-        if (i < DIALOGUE_STR.length) {
-          el.textContent += DIALOGUE_STR[i++];
+      clearInterval(s1TwTimer);
+      s1TwTimer = setInterval(() => {
+        if (i < S1_TEXT.length) {
+          el.textContent += S1_TEXT[i++];
         } else {
-          clearInterval(twTimer);
+          clearInterval(s1TwTimer);
           el.classList.remove('tw-cursor');
-          twFinished = true;
         }
-      }, 22);
+      }, 24);
     }
+    startS1Typewriter();
 
-    document.getElementById('dialogue-box').addEventListener('click', () => {
-      if (!twFinished) {
-        clearInterval(twTimer);
-        const el = document.getElementById('dialogue-text');
-        el.textContent = DIALOGUE_STR;
-        el.classList.remove('tw-cursor');
-        twFinished = true;
-      }
+    document.getElementById('btn-s1-next').addEventListener('click', () => {
+      SFX.unlock();
+      SFX.thunder();
+      flashScreen(100);
+      shakeApp(true);
+      try { navigator.vibrate?.([25, 30, 20]); } catch (_) {}
+      resetStage2();
+      goStage('stage-2');
     });
+
+    /* ================= STAGE 2: 6-DODGE RUNAWAY BUTTON ================= */
+    const DODGE_STEPS = [
+      { msg: "Ủa nhanh vậy? Tốc biến né chiêu!", btn: "Vẫn ổn, không cọc", scale: 0.98, rot: 3 },
+      { msg: "Mặt căng lắm rồi mà vẫn gồng à?", btn: "Thật sự không cọc...", scale: 0.94, rot: -5 },
+      { msg: "Tay chị nhanh đấy, nhưng sét của tui nhanh hơn.", btn: "Không hề cọc!", scale: 0.92, rot: 6 },
+      { msg: "Đau bụng + stress mà đòi lừa Goverra?", btn: "Tui ổn màaa", scale: 0.87, rot: -7 },
+      { msg: "Gồng thêm nữa là hết mana đó nha!", btn: "Chút xíu nữa thôi...", scale: 0.85, rot: 8 },
+      { msg: "Cố chấp quá rồi! Đợi cú chốt nè...", btn: "Khoan, đừng biến hình—", scale: 0.88, rot: -4 }
+    ];
 
     const runawayBtn = document.getElementById('btn-runaway');
-    const stage2Bubble = document.getElementById('stage2-bubble');
-    const fxLayer = document.getElementById('runaway-fx-layer');
+    const s2Dialogue = document.getElementById('s2-dialogue');
+    const dodgeCounter = document.getElementById('dodge-counter');
+    const dodgeMeter = document.getElementById('dodge-meter');
+    const arcLayer = document.getElementById('arc-layer');
+
     let dodgeCount = 0;
+    let lastDodgeTime = 0;
     let morphed = false;
+    let transformUnlockAt = 0;
 
-    function drawLightningArc(x1, y1, x2, y2) {
-      const pts = [`${x1},${y1}`];
-      const segs = 6;
-      for (let i = 1; i < segs; i++) {
-        const t = i / segs;
-        const jx = (Math.random() - 0.5) * 34;
-        const jy = (Math.random() - 0.5) * 34;
-        pts.push(`${x1 + (x2 - x1) * t + jx},${y1 + (y2 - y1) * t + jy}`);
-      }
-      pts.push(`${x2},${y2}`);
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      line.setAttribute('points', pts.join(' '));
-      line.setAttribute('fill', 'none');
-      line.setAttribute('stroke', '#e879f9');
-      line.setAttribute('stroke-width', '3');
-      line.setAttribute('stroke-linecap', 'round');
-      line.style.filter = 'drop-shadow(0 0 8px #9333ea)';
-      fxLayer.appendChild(line);
-      setTimeout(() => line.remove(), 260);
-    }
-
-    function setStage2Bubble(msg) {
-      stage2Bubble.textContent = msg;
-      stage2Bubble.style.opacity = '1';
-    }
-
-    function triggerRunawayDodge(e) {
-      if (morphed) return;
-      if (e) e.preventDefault();
-      SFX.zap();
-      navigator.vibrate?.(25);
-
-      const oldRect = runawayBtn.getBoundingClientRect();
-      const ghost = document.createElement('div');
-      ghost.className = 'btn-ghost-trail';
-      ghost.style.left = `${oldRect.left}px`;
-      ghost.style.top = `${oldRect.top}px`;
-      ghost.style.width = `${oldRect.width}px`;
-      ghost.style.height = `${oldRect.height}px`;
-      document.body.appendChild(ghost);
-      setTimeout(() => ghost.remove(), 420);
-
-      dodgeCount++;
-
-      if (dodgeCount >= 4) {
-        morphed = true;
-        flashScreen(70);
-        SFX.confetti();
-        runawayBtn.style.position = 'static';
-        runawayBtn.style.left = '';
-        runawayBtn.style.top = '';
-        runawayBtn.style.transform = 'scale(1) rotate(0deg)';
-        runawayBtn.textContent = 'Ừ thì có hơi cọc chút...';
-        runawayBtn.style.background = 'linear-gradient(135deg, #7e22ce, #c9a24b)';
-        runawayBtn.style.borderColor = '#e3c273';
-        runawayBtn.style.color = '#fff';
-        runawayBtn.style.boxShadow = '0 0 22px rgba(201,162,75,0.55)';
-        setStage2Bubble('Bị bắt bài rồi nha! Bấm đi rồi vào xả stress!');
-        return;
-      }
-
-      // Compute safe viewport coordinates avoiding dialogue & primary button
-      const safeMargin = 18;
-      const primaryRect = document.getElementById('btn-honest').getBoundingClientRect();
-      const minY = Math.max(primaryRect.bottom + 14, 100);
-      const maxY = Math.max(minY + 10, window.innerHeight - oldRect.height - safeMargin - 54);
-      const minX = safeMargin;
-      const maxX = Math.max(minX + 10, window.innerWidth - oldRect.width - safeMargin);
-
-      let nx = minX + Math.random() * (maxX - minX);
-      let ny = minY + Math.random() * (maxY - minY);
-      // Ensure decent jump distance from old spot
-      if (Math.hypot(nx - oldRect.left, ny - oldRect.top) < 60) {
-        nx = oldRect.left > window.innerWidth / 2 ? minX + 8 : maxX - 8;
-      }
-
-      runawayBtn.style.position = 'fixed';
-      runawayBtn.style.zIndex = '50';
-      runawayBtn.style.left = `${nx}px`;
-      runawayBtn.style.top = `${ny}px`;
-
-      drawLightningArc(
-        oldRect.left + oldRect.width / 2,
-        oldRect.top + oldRect.height / 2,
-        nx + oldRect.width / 2,
-        ny + oldRect.height / 2
-      );
-
-      if (dodgeCount === 1) {
-        runawayBtn.style.transform = 'scale(0.96) rotate(4deg)';
-        setStage2Bubble('Tốc biến né chiêu! Hụt rồi nha.');
-      } else if (dodgeCount === 2) {
-        runawayBtn.style.transform = 'scale(0.86) rotate(-8deg)';
-        setStage2Bubble('Tay nhanh đấy, nhưng nút còn nhanh hơn.');
-      } else if (dodgeCount === 3) {
-        runawayBtn.textContent = 'Thôi giả bộ chi nữa...';
-        runawayBtn.style.transform = 'scale(0.78) rotate(10deg)';
-        setStage2Bubble('Máy quét báo 99% đang cọc rồi chị ơi!');
-      }
-    }
-
-    runawayBtn.addEventListener('pointerdown', (e) => {
-      if (!morphed) triggerRunawayDodge(e);
-    });
-    runawayBtn.addEventListener('touchstart', (e) => {
-      if (!morphed) triggerRunawayDodge(e);
-    }, { passive: false });
-    runawayBtn.addEventListener('mouseenter', (e) => {
-      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (canHover && !morphed) triggerRunawayDodge(e);
-    });
-    runawayBtn.addEventListener('click', (e) => {
-      if (!morphed) {
-        triggerRunawayDodge(e);
-      } else {
-        launchStage3();
-      }
-    });
-
-    document.getElementById('btn-honest').addEventListener('click', launchStage3);
-
-    function resetRunawayBtn() {
+    function resetStage2() {
       dodgeCount = 0;
       morphed = false;
+      lastDodgeTime = 0;
+      transformUnlockAt = 0;
+      dodgeCounter.textContent = `0/${DODGE_COUNT_TARGET}`;
+      dodgeMeter.style.width = '0%';
+      s2Dialogue.textContent = "Khai thật đi, hôm nay trong người có đang cọc và mệt không?";
+      renderNpc('npc-stage2', 'intro');
+      runawayBtn.className = 'btn-secondary';
+      runawayBtn.textContent = 'Vẫn ổn, không cọc';
       runawayBtn.style.position = '';
       runawayBtn.style.left = '';
       runawayBtn.style.top = '';
@@ -1371,892 +1304,755 @@
       runawayBtn.style.borderColor = '';
       runawayBtn.style.color = '';
       runawayBtn.style.boxShadow = '';
-      runawayBtn.textContent = 'Vẫn ổn, không cọc tí nào';
-      stage2Bubble.style.opacity = '0';
     }
 
-    /* ================= STAGE 3: LƯỠI SÉT GOVERRA (CANVAS GAME) ================= */
-    const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
-    const hudScore = document.getElementById('hud-score');
+    function drawElectricArc(x1, y1, x2, y2) {
+      const pts = [`${x1},${y1}`];
+      for (let i = 1; i < 6; i++) {
+        const t = i / 6;
+        pts.push(`${x1 + (x2 - x1) * t + (Math.random() - 0.5) * 34},${y1 + (y2 - y1) * t + (Math.random() - 0.5) * 34}`);
+      }
+      pts.push(`${x2},${y2}`);
+      const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      pl.setAttribute('points', pts.join(' '));
+      pl.setAttribute('fill', 'none');
+      pl.setAttribute('stroke', '#d8b4fe');
+      pl.setAttribute('stroke-width', '3');
+      pl.setAttribute('stroke-linecap', 'round');
+      pl.style.filter = 'drop-shadow(0 0 8px #a855f7)';
+      arcLayer.appendChild(pl);
+      setTimeout(() => pl.remove(), 260);
+    }
+
+    runawayBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const now = Date.now();
+
+      // Already morphed: respect transform cooldown before entering Stage 3
+      if (morphed) {
+        if (now < transformUnlockAt) return;
+        launchStage3();
+        return;
+      }
+
+      // Anti double-trigger cooldown on mobile touchscreens
+      if (now - lastDodgeTime < DODGE_COOLDOWN) return;
+      lastDodgeTime = now;
+
+      SFX.unlock();
+
+      // After completing 6 dodges, the 7th tap transforms the button!
+      if (dodgeCount >= DODGE_COUNT_TARGET) {
+        morphed = true;
+        transformUnlockAt = now + TRANSFORM_COOLDOWN;
+        SFX.thunder();
+        flashScreen(90);
+        shakeApp(false);
+        const r = runawayBtn.getBoundingClientRect();
+        burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 34, false);
+
+        renderNpc('npc-stage2', 'buff');
+        s2Dialogue.textContent = "Cuối cùng cũng chịu nhận! Rồi, bấm vô để tui triệu hồi sân xả stress cho chị.";
+        runawayBtn.className = 'btn-primary';
+        runawayBtn.style.position = '';
+        runawayBtn.style.left = '';
+        runawayBtn.style.top = '';
+        runawayBtn.style.zIndex = '';
+        runawayBtn.style.transform = 'scale(1) rotate(0deg)';
+        runawayBtn.style.maxWidth = '290px';
+        runawayBtn.textContent = "Ừ thì... có cọc xíu";
+        return;
+      }
+
+      // Perform dodge 1..6
+      const oldRect = runawayBtn.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = 'ghost-afterimage';
+      ghost.style.left = `${oldRect.left}px`;
+      ghost.style.top = `${oldRect.top}px`;
+      ghost.style.width = `${oldRect.width}px`;
+      ghost.style.height = `${oldRect.height}px`;
+      document.body.appendChild(ghost);
+      setTimeout(() => ghost.remove(), 400);
+
+      const step = DODGE_STEPS[dodgeCount];
+      dodgeCount++;
+      dodgeCounter.textContent = `${dodgeCount}/${DODGE_COUNT_TARGET}`;
+      dodgeMeter.style.width = `${(dodgeCount / DODGE_COUNT_TARGET) * 100}%`;
+      s2Dialogue.textContent = step.msg;
+      runawayBtn.textContent = step.btn;
+      SFX.zap();
+      try { navigator.vibrate?.(25); } catch (_) {}
+
+      // Safe viewport bounds avoiding audio header, character & edges
+      const pad = 20;
+      const bw = Math.max(oldRect.width, 190);
+      const bh = Math.max(oldRect.height, 48);
+      const dlgRect = s2Dialogue.getBoundingClientRect();
+      const minY = Math.max(dlgRect.bottom + 18, 96);
+      const maxY = Math.max(minY + 12, window.innerHeight - bh - pad - 18);
+      const minX = pad;
+      const maxX = Math.max(minX + 12, window.innerWidth - bw - pad);
+
+      let nx = minX + Math.random() * (maxX - minX);
+      let ny = minY + Math.random() * (maxY - minY);
+      if (Math.hypot(nx - oldRect.left, ny - oldRect.top) < 68) {
+        nx = oldRect.left > window.innerWidth / 2 ? minX + 4 : maxX - 4;
+      }
+
+      runawayBtn.style.position = 'fixed';
+      runawayBtn.style.zIndex = '55';
+      runawayBtn.style.left = `${nx}px`;
+      runawayBtn.style.top = `${ny}px`;
+      runawayBtn.style.transform = `scale(${step.scale}) rotate(${step.rot}deg)`;
+
+      drawElectricArc(
+        oldRect.left + oldRect.width / 2,
+        oldRect.top + oldRect.height / 2,
+        nx + bw / 2,
+        ny + bh / 2
+      );
+    });
+
+    /* ================= STAGE 3: LƯỠI SÉT GOVERRA & HÌNH NHÂN 15 GIÂY ================= */
+    const gCanvas = document.getElementById('game-canvas');
+    const gCtx = gCanvas.getContext('2d');
+    const hudLeftLabel = document.getElementById('hud-left-label');
+    const hudLeftVal = document.getElementById('hud-left-val');
     const hudCombo = document.getElementById('hud-combo');
+    const hudPhaseTitle = document.getElementById('hud-phase-title');
     const hudTimer = document.getElementById('hud-timer');
-    const hudPhaseLabel = document.getElementById('hud-phase-label');
-    const hudFeverFill = document.getElementById('hud-fever-fill');
+    const hudEnergyFill = document.getElementById('hud-energy-fill');
+    const urgentBorder = document.getElementById('urgent-border');
     const phaseBanner = document.getElementById('phase-banner');
     const bannerSub = document.getElementById('banner-sub');
     const bannerTitle = document.getElementById('banner-title');
-    const bannerGuide = document.getElementById('banner-guide');
-    const npcToast = document.getElementById('game-npc-toast');
+    const koOverlay = document.getElementById('ko-overlay');
 
-    const STRESS_LABELS = [
-      "Đau bụng", "Hơi cọc", "Mệt mỏi", "Deadline", "Lag 460ms",
-      "Feed 0/12", "Đau lưng", "Mất chuỗi", "Tới ngày", "Kẹt xe"
-    ];
-    const CARE_LABELS = ["Nước ấm", "Trà sữa", "Túi chườm", "Chăn ấm", "Ngủ ngon"];
-    const SLICE_WORDS = ["BAY MÀU!", "CHÍ MẠNG!", "XÉO!", "HẾT CỌC!", "ĐẬP TAN!"];
-    const DUMMY_LINES = [
-      "Tha em chị ơi!!", "Mai em gánh bù!!", "Em sai rồi!!",
-      "Đừng kick em!!", "Em hứa không bận!!", "Đau quá huhu!!", "Phạt em 3 trận!!"
-    ];
+    const BAD_LABELS = ["Stress", "Đau bụng", "Cọc", "Mệt mỏi", "Mất ngủ", "Chói tai", "Soạn bài", "Quá tải"];
+    const GOOD_LABELS = [{ t: "Nước ấm", i: "☕", msg: "+Ấm bụng!" }, { t: "Ngủ sớm", i: "🌙", msg: "+Hồi lực!" }];
+    const SLICE_WORDS = ["+100", "QUÉT SẠCH!", "CHÍ MẠNG!", "BAY MÀU!"];
 
-    let viewW = 390, viewH = 844;
-    function resizeGameCanvas() {
+    let gw = 390, gh = 844;
+    function resizeGame() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
-      canvas.width = Math.floor(viewW * dpr);
-      canvas.height = Math.floor(viewH * dpr);
-      canvas.style.width = `${viewW}px`;
-      canvas.style.height = `${viewH}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gw = window.innerWidth;
+      gh = window.innerHeight;
+      gCanvas.width = Math.floor(gw * dpr);
+      gCanvas.height = Math.floor(gh * dpr);
+      gCanvas.style.width = `${gw}px`;
+      gCanvas.style.height = `${gh}px`;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', resizeGameCanvas);
+    window.addEventListener('resize', resizeGame);
 
-    let rafId = null;
-    let lastTs = 0;
-    let gameRunning = false;
-    let gamePhase = 'intro'; // 'intro' | 'phaseA' | 'transition' | 'phaseB' | 'done'
-    let phaseTime = 18;
-    let score = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let comboTimer = 0;
-    let fever = 0;
-    let slicedCount = 0;
-    let slapCount = 0;
-    let spawnTimer = 0;
-    let hitstopTimer = 0;
-    let lastToastTimer = null;
-    let lastNpcReset = null;
+    let gRaf = null, lastG = 0, gRunning = false;
+    let gPhase = 'intro'; // 'intro' | 'phaseA' | 'transition' | 'phaseB' | 'ko'
+    let gTime = 20, gScore = 0, gEnergy = 0, gCombo = 0, gMaxCombo = 0, gComboTimer = 0;
+    let gHits = 0, spawnCd = 0, lastUrgentSec = -1, hitstop = 0;
 
-    let targets = [];
-    let halves = [];
-    let particles = [];
-    let popTexts = [];
-    let projectiles = [];
-    let trail = [];
-    let isPointerDown = false;
-    let prevPtr = null;
+    let targets = [], halves = [], sparks = [], texts = [], bolts = [];
+    const activeTrails = new Map();
 
-    // Dummy state for Phase B
     const dummy = {
-      x: 195, y: 400, vx: 0, vy: 0,
-      scaleX: 1, scaleY: 1, rot: 0, hitFlash: 0, dizzy: 0,
-      msg: 'Xin lỗi nay bận!!', msgTimer: 1.5
+      x: 195, y: 400, vx: 0, vy: 0, sx: 1, sy: 1, rot: 0, flash: 0, hits: 0
     };
 
-    function showNpcBuffToast(msg) {
-      renderNpc('game-npc-avatar', 'buff');
-      npcToast.textContent = msg;
-      npcToast.classList.add('show');
-      clearTimeout(lastToastTimer);
-      clearTimeout(lastNpcReset);
-      lastToastTimer = setTimeout(() => npcToast.classList.remove('show'), 1400);
-      lastNpcReset = setTimeout(() => {
-        if (gameRunning) renderNpc('game-npc-avatar', combo >= 5 ? 'victory' : 'intro');
-      }, 1700);
-    }
-
-    function updateGameHud() {
-      hudScore.textContent = String(score);
-      if (combo >= 2) {
-        hudCombo.textContent = `x${combo} COMBO!`;
-        hudCombo.classList.add('show');
-      } else {
-        hudCombo.classList.remove('show');
-      }
-      hudTimer.textContent = `${Math.max(0, Math.ceil(phaseTime))}s`;
-      hudFeverFill.style.width = `${Math.min(100, fever)}%`;
-      hudPhaseLabel.textContent = gamePhase === 'phaseB' ? 'XẢ GIẬN!' : 'NỘ SÉT';
-    }
-
-    function showBanner(sub, title, showHand = false, duration = 1400, cb = null) {
+    function showBanner(sub, title, ms = 1250, cb = null) {
       bannerSub.textContent = sub;
       bannerTitle.textContent = title;
-      bannerGuide.style.display = showHand ? 'inline-block' : 'none';
       phaseBanner.classList.add('show');
       setTimeout(() => {
         phaseBanner.classList.remove('show');
         if (cb) cb();
-      }, duration);
+      }, ms);
     }
 
-    function spawnParticles(x, y, count = 14, colors = ['#c084fc', '#e879f9', '#e3c273']) {
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 80 + Math.random() * 240;
-        particles.push({
-          x, y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd - 40,
-          r: 2.2 + Math.random() * 4,
-          color: colors[i % colors.length],
-          life: 0.45 + Math.random() * 0.35,
-          maxLife: 0.8
-        });
+    function updateHud() {
+      if (gPhase === 'phaseB') {
+        hudLeftLabel.textContent = 'SỐ CÚ CHÉM';
+        hudLeftVal.textContent = String(gHits);
+        hudPhaseTitle.textContent = 'HÌNH NHÂN CUỐI';
+        hudEnergyFill.style.width = `${Math.min(100, (dummy.hits / 45) * 100)}%`;
+      } else {
+        hudLeftLabel.textContent = 'ĐIỂM SỐ';
+        hudLeftVal.textContent = String(gScore);
+        hudPhaseTitle.textContent = 'NĂNG LƯỢNG SÉT';
+        hudEnergyFill.style.width = `${Math.min(100, gEnergy)}%`;
+      }
+      hudTimer.textContent = `${Math.max(0, Math.ceil(gTime))}s`;
+      if (gCombo >= 2) {
+        hudCombo.textContent = `x${gCombo} COMBO`;
+        hudCombo.classList.add('show');
+      } else {
+        hudCombo.classList.remove('show');
       }
     }
 
-    function addPopText(x, y, text, color = '#e3c273', size = 18) {
-      popTexts.push({ x, y, text, color, size, vy: -85, life: 0.78 });
+    function addSparks(x, y, n = 14, cols = ['#a855f7', '#d8b4fe', '#e6c670']) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 250;
+        sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 40, r: 2 + Math.random() * 3.8, c: cols[i % cols.length], life: 0.55 });
+      }
+    }
+
+    function addPop(x, y, text, color = '#e6c670', size = 18) {
+      texts.push({ x, y, text, color, size, vy: -82, life: 0.78 });
     }
 
     function spawnTarget() {
-      const activeCount = targets.length;
-      if (activeCount >= 5) return;
+      if (targets.length >= 6) return;
+      const isGood = Math.random() < 0.22;
+      const r = isGood ? 36 : 38;
+      const x = r + 18 + Math.random() * Math.max(40, gw - (r + 18) * 2);
+      const peak = 130 + Math.random() * Math.min(200, gh * 0.25);
+      const g = 500;
+      const vy = -Math.sqrt(2 * g * Math.max(200, gh + r - peak)) * (0.94 + Math.random() * 0.08);
+      const vx = (gw / 2 - x) * (0.25 + Math.random() * 0.2);
 
-      const roll = Math.random();
-      let type = 'stress';
-      if (roll < 0.19) type = 'care';
-      else if (roll < 0.34 && targets.every(t => t.type !== 'mega')) type = 'mega';
-
-      const r = type === 'mega' ? 48 : (type === 'care' ? 35 : 34);
-      const margin = r + 22;
-      const x = margin + Math.random() * Math.max(40, viewW - margin * 2);
-      const targetPeakY = 140 + Math.random() * Math.min(200, viewH * 0.25);
-      const g = 520;
-      const dist = Math.max(200, viewH + r - targetPeakY);
-      const vy = -Math.sqrt(2 * g * dist) * (0.94 + Math.random() * 0.08);
-      const drift = (viewW / 2 - x) * (0.28 + Math.random() * 0.24);
-
-      targets.push({
-        type,
-        label: type === 'mega' ? 'CỤC CỌC KHỔNG LỒ' : (type === 'care' ? CARE_LABELS[Math.floor(Math.random() * CARE_LABELS.length)] : STRESS_LABELS[Math.floor(Math.random() * STRESS_LABELS.length)]),
-        x,
-        y: viewH + r + 8,
-        vx: drift,
-        vy,
-        r,
-        g,
-        hp: type === 'mega' ? 3 : 1,
-        maxHp: type === 'mega' ? 3 : 1,
-        rot: 0,
-        vrot: (Math.random() - 0.5) * 2.2,
-        hitCooldown: 0,
-        hitFlash: 0
-      });
+      if (isGood) {
+        const pick = GOOD_LABELS[Math.floor(Math.random() * GOOD_LABELS.length)];
+        targets.push({ good: true, label: pick.t, icon: pick.i, msg: pick.msg, x, y: gh + r + 10, vx, vy, r, g, rot: 0, vr: (Math.random() - 0.5) * 1.5 });
+      } else {
+        targets.push({ good: false, label: BAD_LABELS[Math.floor(Math.random() * BAD_LABELS.length)], x, y: gh + r + 10, vx, vy, r, g, rot: 0, vr: (Math.random() - 0.5) * 2.2 });
+      }
     }
 
-    // Accurate line-segment-to-circle collision for fast flicks
-    function segCircleHit(x1, y1, x2, y2, cx, cy, r) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const lenSq = dx * dx + dy * dy;
-      if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
-      let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
-      t = Math.max(0, Math.min(1, t));
+    function segCircle(x1, y1, x2, y2, cx, cy, r) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const l2 = dx * dx + dy * dy;
+      if (l2 === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+      const t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / l2));
       return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
     }
 
-    function splitTarget(t) {
-      if (t.type === 'care') {
-        score += 300;
-        fever = Math.min(100, fever + 22);
-        SFX.warmBuff();
-        spawnParticles(t.x, t.y, 18, ['#e3c273', '#f5d0fe', '#fff6cf']);
-        addPopText(t.x, t.y - 12, `NGON LÀNH! +300`, '#e3c273', 18);
-        showNpcBuffToast(`Buff ${t.label}!`);
-        updateGameHud();
-        return;
+    function hitDummy(hx, hy) {
+      gHits++;
+      dummy.hits++;
+      gCombo++;
+      if (gCombo > gMaxCombo) gMaxCombo = gCombo;
+      gComboTimer = 1.6;
+      SFX.bonk(gCombo);
+      shakeApp(false);
+      try { navigator.vibrate?.(16); } catch (_) {}
+
+      dummy.vx = (hx < dummy.x ? 1 : -1) * (150 + Math.random() * 140);
+      dummy.vy = -170 - Math.random() * 120;
+      dummy.sx = 1.26;
+      dummy.sy = 0.74;
+      dummy.flash = 0.12;
+
+      // Sky lightning bolt down to dummy
+      const pts = [{ x: dummy.x + (Math.random() - 0.5) * 60, y: 0 }];
+      for (let i = 1; i < 6; i++) {
+        pts.push({ x: dummy.x + (Math.random() - 0.5) * 44, y: (dummy.y * i) / 6 });
       }
+      pts.push({ x: dummy.x, y: dummy.y - 20 });
+      bolts.push({ pts, life: 0.22 });
 
-      combo++;
-      if (combo > maxCombo) maxCombo = combo;
-      comboTimer = 2.1;
-      if (combo >= 5) renderNpc('game-npc-avatar', 'victory');
-
-      const isMega = t.type === 'mega';
-      const pts = isMega ? 400 : 120 + combo * 15;
-      score += pts;
-      slicedCount++;
-      fever = Math.min(100, fever + (isMega ? 24 : 11));
-
-      SFX.slash(combo);
-      navigator.vibrate?.(isMega ? 28 : 14);
-      shakeEl(isMega ? 'lg' : 'sm');
-      if (isMega) hitstopTimer = 0.045;
-
-      // Two rotating falling halves
-      halves.push({
-        x: t.x - 10, y: t.y, vx: -110 - Math.random() * 60, vy: -90, r: t.r,
-        rot: t.rot, vrot: -4.5, side: -1, color: isMega ? '#581c87' : '#3b1559', life: 0.9
-      });
-      halves.push({
-        x: t.x + 10, y: t.y, vx: 110 + Math.random() * 60, vy: -90, r: t.r,
-        rot: t.rot, vrot: 4.5, side: 1, color: isMega ? '#581c87' : '#3b1559', life: 0.9
-      });
-
-      spawnParticles(t.x, t.y, isMega ? 26 : 16, ['#c084fc', '#e879f9', '#e3c273']);
-      const word = isMega ? 'TAN XÁC +400!' : SLICE_WORDS[Math.floor(Math.random() * SLICE_WORDS.length)];
-      addPopText(t.x, t.y - 16, word, isMega ? '#e3c273' : '#f5d0fe', isMega ? 22 : 17);
-      updateGameHud();
+      addSparks(dummy.x, dummy.y, 10, ['#e6c670', '#d8b4fe', '#a855f7']);
+      const tag = Math.random() < 0.35 ? 'CHÍ MẠNG!' : (Math.random() < 0.5 ? 'BAY MÀU!' : '+1 HIT');
+      addPop(dummy.x + (Math.random() - 0.5) * 64, dummy.y - 54, tag, '#e6c670', 19);
+      updateHud();
     }
 
-    function smashDummy(hitX, hitY) {
-      if (gamePhase !== 'phaseB') return;
-      slapCount++;
-      const dmg = Math.random() < 0.3 ? 1337 : 999;
-      score += dmg;
-      SFX.bonk();
-      navigator.vibrate?.(18);
-      shakeEl('sm');
-
-      // Spring bounce
-      dummy.vx = (hitX < dummy.x ? 1 : -1) * (200 + Math.random() * 140);
-      dummy.vy = -190 - Math.random() * 140;
-      dummy.scaleX = 1.28;
-      dummy.scaleY = 0.72;
-      dummy.hitFlash = 0.14;
-      dummy.dizzy = 0.9;
-      dummy.msg = DUMMY_LINES[Math.floor(Math.random() * DUMMY_LINES.length)];
-      dummy.msgTimer = 1.1;
-
-      // Flying comic projectile
-      const icons = ['🛏️', '🩴', '☕', '⚡'];
-      const icon = icons[Math.floor(Math.random() * icons.length)];
-      const angle = Math.random() * Math.PI * 2;
-      const sx = dummy.x + Math.cos(angle) * 140;
-      const sy = dummy.y + Math.sin(angle) * 140;
-      projectiles.push({ x: sx, y: sy, tx: dummy.x, ty: dummy.y, icon, t: 0 });
-
-      spawnParticles(dummy.x, dummy.y, 12, ['#e3c273', '#e879f9', '#c084fc']);
-      const tag = Math.random() < 0.35 ? 'CHÍ MẠNG!' : (Math.random() < 0.5 ? 'ĐỀN KÈO!' : `-${dmg}`);
-      addPopText(dummy.x + (Math.random() - 0.5) * 60, dummy.y - 44, tag, dmg === 1337 ? '#e3c273' : '#f5d0fe', dmg === 1337 ? 24 : 20);
-      updateGameHud();
-    }
-
-    function checkSwipeCollisions(x1, y1, x2, y2) {
-      if (gamePhase === 'phaseA') {
+    function checkHit(x1, y1, x2, y2) {
+      if (gPhase === 'phaseA') {
         for (let i = targets.length - 1; i >= 0; i--) {
           const t = targets[i];
-          if (t.hitCooldown > 0) continue;
-          if (segCircleHit(x1, y1, x2, y2, t.x, t.y, t.r + 14)) {
-            if (t.hp > 1) {
-              t.hp--;
-              t.hitCooldown = 0.16;
-              t.hitFlash = 0.14;
-              SFX.slash(combo + 2);
-              spawnParticles(t.x, t.y, 10, ['#c084fc', '#fff']);
-              addPopText(t.x, t.y - 26, 'NỨT!', '#e879f9', 17);
-              shakeEl('sm');
+          if (segCircle(x1, y1, x2, y2, t.x, t.y, t.r + 18)) {
+            targets.splice(i, 1);
+            if (t.good) {
+              SFX.warmBuff();
+              gScore += 150;
+              gEnergy = Math.min(100, gEnergy + 12);
+              addSparks(t.x, t.y, 16, ['#e6c670', '#fff7d6', '#d8b4fe']);
+              addPop(t.x, t.y - 10, t.msg, '#e6c670', 19);
             } else {
-              targets.splice(i, 1);
-              splitTarget(t);
+              gCombo++;
+              if (gCombo > gMaxCombo) gMaxCombo = gCombo;
+              gComboTimer = 2.0;
+              gHits++;
+              gScore += 100 + gCombo * 10;
+              gEnergy = Math.min(100, gEnergy + 7);
+              SFX.slash(gCombo);
+              shakeApp(false);
+              hitstop = 0.02;
+              try { navigator.vibrate?.(14); } catch (_) {}
+              halves.push({ x: t.x - 10, y: t.y, vx: -120, vy: -90, r: t.r, rot: t.rot, vr: -4, side: -1, life: 0.8 });
+              halves.push({ x: t.x + 10, y: t.y, vx: 120, vy: -90, r: t.r, rot: t.rot, vr: 4, side: 1, life: 0.8 });
+              addSparks(t.x, t.y, 14);
+              addPop(t.x, t.y - 14, SLICE_WORDS[Math.floor(Math.random() * SLICE_WORDS.length)], '#d8b4fe', 17);
             }
+            updateHud();
           }
         }
-      } else if (gamePhase === 'phaseB') {
-        if (segCircleHit(x1, y1, x2, y2, dummy.x, dummy.y, 78)) {
-          smashDummy(x2, y2);
+      } else if (gPhase === 'phaseB') {
+        if (segCircle(x1, y1, x2, y2, dummy.x, dummy.y, 92)) {
+          hitDummy(x2, y2);
         }
       }
     }
 
-    function getCanvasPt(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    function ptrPos(e) {
+      const r = gCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!gameRunning) return;
+    gCanvas.addEventListener('pointerdown', (e) => {
+      if (!gRunning) return;
       e.preventDefault();
-      isPointerDown = true;
-      const p = getCanvasPt(e);
-      prevPtr = p;
-      trail.push({ x: p.x, y: p.y, life: 0.22 });
-      if (gamePhase === 'phaseB') {
-        if (Math.hypot(p.x - dummy.x, p.y - dummy.y) <= 115) smashDummy(p.x, p.y);
-      } else if (gamePhase === 'phaseA') {
-        checkSwipeCollisions(p.x, p.y, p.x, p.y);
+      const p = ptrPos(e);
+      activeTrails.set(e.pointerId, [{ x: p.x, y: p.y, life: 0.2 }]);
+      if (gPhase === 'phaseB') {
+        if (Math.hypot(p.x - dummy.x, p.y - dummy.y) <= 125) hitDummy(p.x, p.y);
+      } else if (gPhase === 'phaseA') {
+        checkHit(p.x, p.y, p.x, p.y);
       }
     });
 
-    canvas.addEventListener('pointermove', (e) => {
-      if (!isPointerDown || !gameRunning) return;
+    gCanvas.addEventListener('pointermove', (e) => {
+      if (!gRunning || !activeTrails.has(e.pointerId)) return;
       e.preventDefault();
-      const p = getCanvasPt(e);
-      trail.push({ x: p.x, y: p.y, life: 0.22 });
-      if (prevPtr) {
-        if (Math.hypot(p.x - prevPtr.x, p.y - prevPtr.y) > 22 && Math.random() < 0.25) SFX.whoosh();
-        checkSwipeCollisions(prevPtr.x, prevPtr.y, p.x, p.y);
-      }
-      prevPtr = p;
+      const p = ptrPos(e);
+      const tr = activeTrails.get(e.pointerId);
+      const prev = tr[tr.length - 1];
+      tr.push({ x: p.x, y: p.y, life: 0.2 });
+      if (prev) checkHit(prev.x, prev.y, p.x, p.y);
     });
 
-    window.addEventListener('pointerup', () => { isPointerDown = false; prevPtr = null; });
-    window.addEventListener('pointercancel', () => { isPointerDown = false; prevPtr = null; });
-
-    function drawTarget(t) {
-      ctx.save();
-      ctx.translate(t.x, t.y);
-      ctx.rotate(t.rot);
-
-      if (t.type === 'care') {
-        // Warm antique-gold care orb
-        const grad = ctx.createRadialGradient(-8, -10, 4, 0, 0, t.r);
-        grad.addColorStop(0, '#fff7d6');
-        grad.addColorStop(0.55, '#c9a24b');
-        grad.addColorStop(1, '#785616');
-        ctx.fillStyle = grad;
-        ctx.shadowColor = '#e3c273';
-        ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#fff5cf';
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        ctx.font = '20px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(t.label === 'Trà sữa' ? '🧋' : (t.label === 'Nước ấm' ? '☕' : '✨'), 0, -6);
-
-        ctx.font = '700 10.5px "Be Vietnam Pro", sans-serif';
-        ctx.fillStyle = '#1b1103';
-        ctx.fillText(t.label, 0, 15);
-      } else if (t.type === 'mega') {
-        // Armored Mega-Stress crystal orb
-        ctx.fillStyle = t.hitFlash > 0 ? '#e879f9' : '#2e1065';
-        ctx.strokeStyle = '#e3c273';
-        ctx.lineWidth = 3;
-        ctx.shadowColor = '#9333ea';
-        ctx.shadowBlur = 22;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          const rad = i % 2 === 0 ? t.r + 6 : t.r - 4;
-          const px = Math.cos(a) * rad;
-          const py = Math.sin(a) * rad;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        ctx.fillStyle = '#fff';
-        ctx.font = '700 10px "Chakra Petch", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('CỤC CỌC', 0, -8);
-        ctx.fillStyle = '#e3c273';
-        ctx.fillText('KHỔNG LỒ', 0, 5);
-
-        // HP pips
-        for (let p = 0; p < t.maxHp; p++) {
-          ctx.fillStyle = p < t.hp ? '#e879f9' : 'rgba(255,255,255,0.2)';
-          ctx.beginPath();
-          ctx.arc((p - 1) * 12, 20, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        // Dark crimson-purple storm orb
-        const grad = ctx.createRadialGradient(-8, -8, 4, 0, 0, t.r);
-        grad.addColorStop(0, '#7e22ce');
-        grad.addColorStop(0.65, '#3b0764');
-        grad.addColorStop(1, '#1e062c');
-        ctx.fillStyle = grad;
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 2.4;
-        ctx.shadowColor = '#9333ea';
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        ctx.font = '18px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('⚡', 0, -8);
-
-        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillText(t.label, 0, 12);
-      }
-
-      ctx.restore();
-    }
+    function endPtr(e) { activeTrails.delete(e.pointerId); }
+    gCanvas.addEventListener('pointerup', endPtr);
+    gCanvas.addEventListener('pointercancel', endPtr);
 
     function drawDummy() {
-      ctx.save();
-      ctx.translate(dummy.x, dummy.y);
-      ctx.rotate(dummy.rot);
-      ctx.scale(dummy.scaleX, dummy.scaleY);
+      gCtx.save();
+      gCtx.translate(dummy.x, dummy.y);
+      gCtx.rotate(dummy.rot);
+      gCtx.scale(dummy.sx, dummy.sy);
 
-      // Stand post
-      ctx.fillStyle = '#5b4312';
-      ctx.fillRect(-6, 30, 12, 46);
-      // Crossbar arms
-      ctx.fillStyle = '#8f6b24';
-      ctx.fillRect(-48, -10, 96, 12);
-      // Torso
-      ctx.fillStyle = dummy.hitFlash > 0 ? '#f5d0fe' : '#c9a24b';
-      ctx.strokeStyle = '#241c30';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-28, -18, 56, 54, 12);
-      ctx.fill();
-      ctx.stroke();
+      const dmgStage = dummy.hits >= 36 ? 3 : dummy.hits >= 22 ? 2 : dummy.hits >= 10 ? 1 : 0;
 
-      // Tiny broken gamepad icon on chest
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🎮', 0, 14);
+      // Wooden stand
+      gCtx.fillStyle = '#5b4312';
+      gCtx.fillRect(-7, 36, 14, 48);
+      // Punching bag body
+      gCtx.fillStyle = dummy.flash > 0 ? '#f5d0fe' : (dmgStage >= 3 ? '#3b1d5e' : '#581c87');
+      gCtx.strokeStyle = '#e6c670';
+      gCtx.lineWidth = 3.2;
+      gCtx.beginPath();
+      gCtx.roundRect(-48, -56, 96, 108, 34);
+      gCtx.fill();
+      gCtx.stroke();
 
-      // Head
-      ctx.fillStyle = dummy.hitFlash > 0 ? '#fff' : '#f3e1d6';
-      ctx.beginPath();
-      ctx.arc(0, -44, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Headband label
+      gCtx.fillStyle = '#160d29';
+      gCtx.fillRect(-52, -72, 104, 24);
+      gCtx.strokeStyle = '#c9a24b';
+      gCtx.lineWidth = 2;
+      gCtx.strokeRect(-52, -72, 104, 24);
+      gCtx.fillStyle = '#e6c670';
+      gCtx.font = '800 9.5px system-ui, sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillText('CỤC STRESS HÔM NAY', 0, -60);
 
-      // Crooked headband sign
-      ctx.save();
-      ctx.rotate(-0.08);
-      ctx.fillStyle = '#9333ea';
-      ctx.fillRect(-44, -84, 88, 24);
-      ctx.strokeStyle = '#e3c273';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-44, -84, 88, 24);
-      ctx.fillStyle = '#fff';
-      ctx.font = '700 9.5px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('XIN LỖI NAY BẬN', 0, -72);
-      ctx.restore();
-
-      // Eyes (spinning X's when hit)
-      ctx.strokeStyle = '#241c30';
-      ctx.lineWidth = 3;
-      if (dummy.dizzy > 0) {
-        ctx.font = '700 14px sans-serif';
-        ctx.fillStyle = '#1b1530';
-        ctx.fillText('X', -10, -42);
-        ctx.fillText('X', 10, -42);
-        ctx.beginPath();
-        ctx.arc(0, -28, 6, 0, Math.PI * 2);
-        ctx.stroke();
+      // Dynamic facial expression
+      gCtx.strokeStyle = '#e8eef7';
+      gCtx.fillStyle = '#e8eef7';
+      gCtx.lineWidth = 3;
+      if (dmgStage === 0) {
+        // Smug eyebrows
+        gCtx.beginPath(); gCtx.arc(-16, -20, 5, 0, Math.PI * 2); gCtx.fill();
+        gCtx.beginPath(); gCtx.arc(16, -20, 5, 0, Math.PI * 2); gCtx.fill();
+        gCtx.beginPath(); gCtx.moveTo(-26, -32); gCtx.lineTo(-8, -26); gCtx.stroke();
+        gCtx.beginPath(); gCtx.moveTo(26, -32); gCtx.lineTo(8, -26); gCtx.stroke();
+        gCtx.beginPath(); gCtx.moveTo(-14, 8); gCtx.quadraticCurveTo(0, 18, 16, 4); gCtx.stroke();
+      } else if (dmgStage === 1) {
+        // Panicked
+        gCtx.beginPath(); gCtx.arc(-16, -20, 7, 0, Math.PI * 2); gCtx.stroke();
+        gCtx.beginPath(); gCtx.arc(16, -20, 7, 0, Math.PI * 2); gCtx.stroke();
+        gCtx.beginPath(); gCtx.ellipse(0, 12, 10, 12, 0, 0, Math.PI * 2); gCtx.stroke();
+      } else if (dmgStage === 2) {
+        // Dizzy crying X eyes
+        gCtx.font = '800 18px system-ui';
+        gCtx.fillText('X', -16, -18);
+        gCtx.fillText('X', 16, -18);
+        gCtx.fillStyle = '#60a5fa';
+        gCtx.fillRect(-20, -10, 6, 18);
+        gCtx.fillRect(14, -10, 6, 18);
+        gCtx.strokeStyle = '#e8eef7';
+        gCtx.beginPath(); gCtx.arc(0, 14, 9, 0, Math.PI * 2); gCtx.stroke();
       } else {
-        ctx.fillStyle = '#1b1530';
-        ctx.beginPath(); ctx.arc(-10, -44, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(10, -44, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, -30, 8, 0.2, Math.PI - 0.2); ctx.stroke();
+        // KO bandaged
+        gCtx.font = '800 18px system-ui';
+        gCtx.fillText('×', -16, -18);
+        gCtx.fillText('×', 16, -18);
+        gCtx.fillStyle = '#e8eef7';
+        gCtx.fillRect(-24, -4, 48, 12);
+        gCtx.strokeStyle = '#9333ea';
+        gCtx.lineWidth = 1.5;
+        gCtx.strokeRect(-24, -4, 48, 12);
+        gCtx.strokeStyle = '#e8eef7';
+        gCtx.lineWidth = 2.5;
+        gCtx.beginPath(); gCtx.moveTo(-12, 22); gCtx.lineTo(12, 22); gCtx.stroke();
       }
 
-      // Speech bubble
-      if (dummy.msgTimer > 0) {
-        ctx.fillStyle = '#fff';
-        ctx.strokeStyle = '#9333ea';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-72, -124, 144, 28, 12);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#1e1b4b';
-        ctx.font = '800 11px "Be Vietnam Pro", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(dummy.msg, 0, -110);
-      }
-
-      ctx.restore();
+      gCtx.restore();
     }
 
     function gameLoop(ts) {
-      if (!gameRunning) return;
-      const rawDt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
-      lastTs = ts;
-
-      if (hitstopTimer > 0) {
-        hitstopTimer -= rawDt;
-        rafId = requestAnimationFrame(gameLoop);
-        return;
-      }
+      if (!gRunning) return;
+      const rawDt = Math.min(0.05, (ts - lastG) / 1000 || 0.016);
+      lastG = ts;
+      if (hitstop > 0) { hitstop -= rawDt; gRaf = requestAnimationFrame(gameLoop); return; }
       const dt = rawDt;
 
-      ctx.clearRect(0, 0, viewW, viewH);
+      gCtx.clearRect(0, 0, gw, gh);
 
-      // Update combo decay
-      if (combo > 0) {
-        comboTimer -= dt;
-        if (comboTimer <= 0) { combo = 0; updateGameHud(); }
+      if (gCombo > 0) {
+        gComboTimer -= dt;
+        if (gComboTimer <= 0) { gCombo = 0; updateHud(); }
       }
 
-      // Phase A logic
-      if (gamePhase === 'phaseA') {
-        phaseTime -= dt;
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
+      if (gPhase === 'phaseA') {
+        gTime -= dt;
+        spawnCd -= dt;
+        if (spawnCd <= 0) {
           spawnTarget();
-          spawnTimer = 0.62 + Math.random() * 0.42;
+          spawnCd = 0.56 + Math.random() * 0.34;
         }
-        updateGameHud();
+        updateHud();
 
-        if (phaseTime <= 0 || fever >= 100) {
-          gamePhase = 'transition';
+        if (gEnergy >= 100 || gTime <= 0) {
+          gPhase = 'transition';
           targets = [];
           SFX.thunder();
-          flashScreen(120);
-          shakeEl('lg');
-          showBanner('ĐỦ NỘ RỒI!', 'ĐÁNH BÙ THỦ PHẠM BẬN GAME!', false, 1150, () => {
-            gamePhase = 'phaseB';
-            phaseTime = 7;
-            dummy.x = viewW / 2;
-            dummy.y = viewH * 0.48;
-            dummy.vx = 95;
-            dummy.vy = -120;
-            dummy.msg = 'Tha em chị ơi!!';
-            dummy.msgTimer = 2.0;
-            updateGameHud();
+          flashScreen(110);
+          shakeApp(true);
+          showBanner('ĐỦ NĂNG LƯỢNG!', 'HÌNH NHÂN CUỐI — 15 GIÂY!', 1150, () => {
+            gPhase = 'phaseB';
+            gTime = PINATA_DURATION;
+            lastUrgentSec = -1;
+            dummy.x = gw / 2;
+            dummy.y = gh * 0.49;
+            dummy.vx = 0;
+            dummy.vy = -80;
+            dummy.hits = 0;
+            updateHud();
           });
         }
-      }
-
-      // Phase B logic (Fever Pinata Finale)
-      if (gamePhase === 'phaseB') {
-        phaseTime -= dt;
+      } else if (gPhase === 'phaseB') {
+        gTime -= dt;
         dummy.x += dummy.vx * dt;
         dummy.y += dummy.vy * dt;
-        dummy.vy += 420 * dt;
-        dummy.scaleX += (1 - dummy.scaleX) * 12 * dt;
-        dummy.scaleY += (1 - dummy.scaleY) * 12 * dt;
-        dummy.rot = Math.max(-0.28, Math.min(0.28, dummy.vx / 700));
-        if (dummy.hitFlash > 0) dummy.hitFlash -= dt;
-        if (dummy.dizzy > 0) dummy.dizzy -= dt;
-        if (dummy.msgTimer > 0) dummy.msgTimer -= dt;
+        dummy.vy += 380 * dt;
+        dummy.sx += (1 - dummy.sx) * 12 * dt;
+        dummy.sy += (1 - dummy.sy) * 12 * dt;
+        dummy.rot = Math.max(-0.26, Math.min(0.26, dummy.vx / 680));
+        if (dummy.flash > 0) dummy.flash -= dt;
 
-        // Keep dummy safely inside viewport
-        const minX = 72, maxX = viewW - 72;
-        const minY = 175, maxY = viewH - 135;
-        if (dummy.x < minX) { dummy.x = minX; dummy.vx = Math.abs(dummy.vx) * 0.85; }
-        if (dummy.x > maxX) { dummy.x = maxX; dummy.vx = -Math.abs(dummy.vx) * 0.85; }
-        if (dummy.y < minY) { dummy.y = minY; dummy.vy = Math.abs(dummy.vy) * 0.7; }
-        if (dummy.y > maxY) { dummy.y = maxY; dummy.vy = -Math.abs(dummy.vy) * 0.72; }
+        if (dummy.x < 72) { dummy.x = 72; dummy.vx = Math.abs(dummy.vx) * 0.8; }
+        if (dummy.x > gw - 72) { dummy.x = gw - 72; dummy.vx = -Math.abs(dummy.vx) * 0.8; }
+        if (dummy.y < 185) { dummy.y = 185; dummy.vy = Math.abs(dummy.vy) * 0.7; }
+        if (dummy.y > gh - 120) { dummy.y = gh - 120; dummy.vy = -Math.abs(dummy.vy) * 0.5; }
+
+        // Last 3 seconds urgency
+        const ceilT = Math.ceil(gTime);
+        if (ceilT <= 3 && ceilT > 0) {
+          urgentBorder.classList.add('flash');
+          if (ceilT !== lastUrgentSec) { lastUrgentSec = ceilT; SFX.tick(); }
+        }
 
         drawDummy();
-        updateGameHud();
+        updateHud();
 
-        if (phaseTime <= 0) {
-          endGameToVictory();
+        if (gTime <= 0) {
+          urgentBorder.classList.remove('flash');
+          finishStage3();
           return;
         }
       }
 
-      // Update & draw targets
+      // Targets
       for (let i = targets.length - 1; i >= 0; i--) {
         const t = targets[i];
         t.x += t.vx * dt;
         t.y += t.vy * dt;
         t.vy += t.g * dt;
-        t.rot += t.vrot * dt;
-        if (t.hitCooldown > 0) t.hitCooldown -= dt;
-        if (t.hitFlash > 0) t.hitFlash -= dt;
+        t.rot += t.vr * dt;
+        if (t.x < t.r + 10) { t.x = t.r + 10; t.vx = Math.abs(t.vx); }
+        if (t.x > gw - t.r - 10) { t.x = gw - t.r - 10; t.vx = -Math.abs(t.vx); }
 
-        // Keep nicely inside horizontal edges
-        if (t.x < t.r + 12) { t.x = t.r + 12; t.vx = Math.abs(t.vx); }
-        if (t.x > viewW - t.r - 12) { t.x = viewW - t.r - 12; t.vx = -Math.abs(t.vx); }
+        gCtx.save();
+        gCtx.translate(t.x, t.y);
+        gCtx.rotate(t.rot);
+        if (t.good) {
+          gCtx.fillStyle = '#c9a24b';
+          gCtx.strokeStyle = '#fff5cf';
+          gCtx.lineWidth = 2.6;
+          gCtx.beginPath(); gCtx.arc(0, 0, t.r, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+          gCtx.font = '20px sans-serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+          gCtx.fillText(t.icon, 0, -7);
+          gCtx.font = '800 10.5px system-ui'; gCtx.fillStyle = '#160d29';
+          gCtx.fillText(t.label, 0, 14);
+        } else {
+          gCtx.fillStyle = '#3b0764';
+          gCtx.strokeStyle = '#d8b4fe';
+          gCtx.lineWidth = 2.6;
+          gCtx.beginPath(); gCtx.arc(0, 0, t.r, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+          gCtx.font = '17px sans-serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+          gCtx.fillText('⚡', 0, -9);
+          gCtx.font = '800 11px system-ui'; gCtx.fillStyle = '#f1f5f9';
+          gCtx.fillText(t.label, 0, 12);
+        }
+        gCtx.restore();
 
-        drawTarget(t);
-        if (t.y > viewH + t.r + 80 && t.vy > 0) targets.splice(i, 1);
+        if (t.y > gh + t.r + 70 && t.vy > 0) targets.splice(i, 1);
       }
 
-      // Falling sliced halves
+      // Sliced halves
       for (let i = halves.length - 1; i >= 0; i--) {
         const h = halves[i];
-        h.x += h.vx * dt;
-        h.y += h.vy * dt;
-        h.vy += 620 * dt;
-        h.rot += h.vrot * dt;
-        h.life -= dt;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, h.life);
-        ctx.translate(h.x, h.y);
-        ctx.rotate(h.rot);
-        ctx.fillStyle = h.color;
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, h.r, h.side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, h.side < 0 ? Math.PI * 1.5 : Math.PI * 0.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+        h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 600 * dt; h.rot += h.vr * dt; h.life -= dt;
+        gCtx.save();
+        gCtx.globalAlpha = Math.max(0, h.life);
+        gCtx.translate(h.x, h.y); gCtx.rotate(h.rot);
+        gCtx.fillStyle = '#3b0764'; gCtx.strokeStyle = '#d8b4fe'; gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.arc(0, 0, h.r, h.side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, h.side < 0 ? Math.PI * 1.5 : Math.PI * 0.5);
+        gCtx.closePath(); gCtx.fill(); gCtx.stroke();
+        gCtx.restore();
         if (h.life <= 0) halves.splice(i, 1);
       }
 
-      // Flying comic projectiles (Phase B)
-      for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i];
-        p.t += dt * 4.5;
-        const px = p.x + (p.tx - p.x) * p.t;
-        const py = p.y + (p.ty - p.y) * p.t;
-        ctx.font = '32px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(p.icon, px, py);
-        if (p.t >= 1) projectiles.splice(i, 1);
+      // Sky lightning bolts
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        b.life -= dt;
+        gCtx.save();
+        gCtx.globalAlpha = Math.max(0, b.life / 0.22);
+        gCtx.strokeStyle = '#f5d0fe';
+        gCtx.shadowColor = '#a855f7';
+        gCtx.shadowBlur = 14;
+        gCtx.lineWidth = 4;
+        gCtx.beginPath();
+        b.pts.forEach((pt, idx) => idx === 0 ? gCtx.moveTo(pt.x, pt.y) : gCtx.lineTo(pt.x, pt.y));
+        gCtx.stroke();
+        gCtx.restore();
+        if (b.life <= 0) bolts.splice(i, 1);
       }
 
-      // Particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 420 * dt;
-        p.life -= dt;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        if (p.life <= 0) particles.splice(i, 1);
+      // Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; s.life -= dt;
+        gCtx.save();
+        gCtx.globalAlpha = Math.max(0, s.life / 0.55);
+        gCtx.fillStyle = s.c;
+        gCtx.beginPath(); gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); gCtx.fill();
+        gCtx.restore();
+        if (s.life <= 0) sparks.splice(i, 1);
       }
 
-      // Comic floating text
-      for (let i = popTexts.length - 1; i >= 0; i--) {
-        const p = popTexts[i];
-        p.y += p.vy * dt;
-        p.life -= dt;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / 0.78);
-        ctx.font = `700 ${p.size}px "Chakra Petch", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.strokeStyle = '#0b0714';
-        ctx.lineWidth = 4;
-        ctx.strokeText(p.text, p.x, p.y);
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.text, p.x, p.y);
-        ctx.restore();
-        if (p.life <= 0) popTexts.splice(i, 1);
+      // Floating text
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const tx = texts[i];
+        tx.y += tx.vy * dt; tx.life -= dt;
+        gCtx.save();
+        gCtx.globalAlpha = Math.max(0, tx.life / 0.78);
+        gCtx.font = `900 ${tx.size}px system-ui, sans-serif`;
+        gCtx.textAlign = 'center';
+        gCtx.strokeStyle = '#0c0818'; gCtx.lineWidth = 4;
+        gCtx.strokeText(tx.text, tx.x, tx.y);
+        gCtx.fillStyle = tx.color;
+        gCtx.fillText(tx.text, tx.x, tx.y);
+        gCtx.restore();
+        if (tx.life <= 0) texts.splice(i, 1);
       }
 
-      // Electric violet swipe blade trail
-      if (trail.length > 1) {
-        for (let i = trail.length - 1; i >= 0; i--) {
-          trail[i].life -= dt;
-          if (trail[i].life <= 0) trail.splice(i, 1);
+      // Neon lightning swipe trails (multi-touch ready)
+      for (const [id, tr] of activeTrails.entries()) {
+        for (let i = tr.length - 1; i >= 0; i--) {
+          tr[i].life -= dt;
+          if (tr[i].life <= 0) tr.splice(i, 1);
         }
-        if (trail.length > 1) {
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
-          ctx.shadowColor = '#e879f9';
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 9;
-          ctx.beginPath();
-          trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-          ctx.stroke();
-
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.restore();
+        if (tr.length > 1) {
+          gCtx.save();
+          gCtx.lineCap = 'round'; gCtx.lineJoin = 'round';
+          gCtx.strokeStyle = 'rgba(168, 85, 247, 0.9)';
+          gCtx.shadowColor = '#d8b4fe'; gCtx.shadowBlur = 16;
+          gCtx.lineWidth = 9;
+          gCtx.beginPath();
+          tr.forEach((pt, idx) => idx === 0 ? gCtx.moveTo(pt.x, pt.y) : gCtx.lineTo(pt.x, pt.y));
+          gCtx.stroke();
+          gCtx.shadowBlur = 0;
+          gCtx.strokeStyle = '#f8fafc';
+          gCtx.lineWidth = 3;
+          gCtx.stroke();
+          gCtx.restore();
         }
       }
 
-      rafId = requestAnimationFrame(gameLoop);
+      gRaf = requestAnimationFrame(gameLoop);
     }
 
     function launchStage3() {
       SFX.unlock();
       SFX.thunder();
       flashScreen(90);
+      koOverlay.classList.remove('show');
+      urgentBorder.classList.remove('flash');
       goStage('stage-3');
-      resizeGameCanvas();
+      resizeGame();
 
-      gameRunning = true;
-      gamePhase = 'intro';
-      phaseTime = 18;
-      score = 0;
-      combo = 0;
-      maxCombo = 0;
-      fever = 0;
-      slicedCount = 0;
-      slapCount = 0;
-      targets = [];
-      halves = [];
-      particles = [];
-      popTexts = [];
-      projectiles = [];
-      trail = [];
-      spawnTimer = 0.25;
-      renderNpc('game-npc-avatar', 'intro');
-      updateGameHud();
+      gRunning = true;
+      gPhase = 'intro';
+      gTime = 20;
+      gScore = 0;
+      gEnergy = 0;
+      gCombo = 0;
+      gMaxCombo = 0;
+      gHits = 0;
+      targets = []; halves = []; sparks = []; texts = []; bolts = [];
+      activeTrails.clear();
+      spawnCd = 0.25;
+      updateHud();
 
-      showBanner('LƯỠI SÉT GOVERRA', 'QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!', true, 1500, () => {
-        gamePhase = 'phaseA';
+      showBanner('LƯỠI SÉT GOVERRA', 'QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!', 1200, () => {
+        gPhase = 'phaseA';
         spawnTarget();
         spawnTarget();
       });
 
-      cancelAnimationFrame(rafId);
-      lastTs = performance.now();
-      rafId = requestAnimationFrame(gameLoop);
+      cancelAnimationFrame(gRaf);
+      lastG = performance.now();
+      gRaf = requestAnimationFrame(gameLoop);
     }
 
-    function endGameToVictory() {
-      gameRunning = false;
-      gamePhase = 'done';
-      cancelAnimationFrame(rafId);
-      flashScreen(160);
-      SFX.victory();
-      navigator.vibrate?.([40, 40, 60]);
+    function finishStage3() {
+      gRunning = false;
+      gPhase = 'ko';
+      cancelAnimationFrame(gRaf);
+      SFX.giftBoom();
+      flashScreen(150);
+      shakeApp(true);
+      burstConfetti(gw / 2, gh * 0.45, 95, false);
 
-      // Populate Stage 4 real run stats
-      document.getElementById('stat-sliced').textContent = String(slicedCount);
-      document.getElementById('stat-combo').textContent = `x${maxCombo}`;
-      document.getElementById('stat-slaps').textContent = String(slapCount);
+      document.getElementById('ko-hits').textContent = String(gHits);
+      document.getElementById('ko-combo').textContent = `x${gMaxCombo}`;
+      renderNpc('npc-ko', 'victory');
+      koOverlay.classList.add('show');
+    }
 
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      document.getElementById('receipt-time').textContent =
-        `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      document.getElementById('rc-line-1').textContent = `Chém bay ${slicedCount} cục stress`;
-      document.getElementById('rc-line-2').textContent = `Tác động vật lý ${slapCount} phát`;
-
+    document.getElementById('btn-to-gift').addEventListener('click', () => {
+      koOverlay.classList.remove('show');
+      resetStage4();
       goStage('stage-4');
-      renderNpc('npc-stage4', 'victory');
+    });
 
-      // Print thermal receipt
-      const paper = document.getElementById('receipt-paper');
-      paper.classList.remove('printed');
-      void paper.offsetWidth;
-      let ticks = 0;
-      const tInt = setInterval(() => {
-        SFX.tick();
-        if (++ticks >= 12) clearInterval(tInt);
-      }, 135);
-      setTimeout(() => paper.classList.add('printed'), 100);
+    /* ================= STAGE 4: SLOW-MOTION GIFT BOX → BOOM ================= */
+    const giftScene = document.getElementById('gift-scene');
+    const giftBox = document.getElementById('gift-box');
+    const giftCardWrap = document.getElementById('gift-card-wrap');
+    const vignette = document.getElementById('slowmo-vignette');
+    let giftOpening = false;
 
-      // Initialize real Canvas scratch-off card
-      setTimeout(initScratchCard, 120);
+    // Render care message from config
+    document.getElementById('gift-title').textContent = GIFT_MESSAGE.title;
+    document.getElementById('gift-closing').textContent = GIFT_MESSAGE.closing;
+    document.getElementById('gift-lines').innerHTML = GIFT_MESSAGE.lines
+      .map(line => `<div class="care-item">${line}</div>`).join('');
+
+    function resetStage4() {
+      giftOpening = false;
+      timeScale = 1;
+      vignette.classList.remove('active');
+      giftBox.classList.remove('opening');
+      giftScene.style.display = 'flex';
+      giftScene.style.opacity = '1';
+      giftCardWrap.style.display = 'none';
+      giftCardWrap.classList.remove('show');
+      renderNpc('npc-stage4', 'buff');
     }
 
-    /* ================= STAGE 4: SCRATCH CARD ================= */
-    function initScratchCard() {
-      const sc = document.getElementById('scratch-canvas');
-      const wrap = document.getElementById('scratch-wrap');
-      const sctx = sc.getContext('2d');
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      sc.width = w;
-      sc.height = h;
-      sc.style.opacity = '1';
-      sc.style.pointerEvents = 'auto';
+    function triggerSlowMoGift() {
+      if (giftOpening) return;
+      giftOpening = true;
+      SFX.unlock();
+      SFX.giftBuildup();
 
-      const grad = sctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#c9a24b');
-      grad.addColorStop(0.5, '#e8d9b5');
-      grad.addColorStop(1, '#94a3b8');
-      sctx.globalCompositeOperation = 'source-over';
-      sctx.fillStyle = grad;
-      sctx.fillRect(0, 0, w, h);
+      // Slow down ambient dust particles (cinematic time dilation)
+      timeScale = 0.22;
+      vignette.classList.add('active');
+      giftBox.classList.add('opening');
 
-      sctx.fillStyle = '#1b1530';
-      sctx.font = '700 13px "Chakra Petch", "Be Vietnam Pro", sans-serif';
-      sctx.textAlign = 'center';
-      sctx.textBaseline = 'middle';
-      sctx.fillText('✨ LƯỚT NGÓN TAY ĐỂ CÀO THẺ ✨', w / 2, h / 2);
+      // Dramatic boom at ~2.1s
+      setTimeout(() => {
+        timeScale = 0.42; // Slow-motion confetti burst physics!
+        SFX.giftBoom();
+        flashScreen(160);
+        shakeApp(true);
+        try { navigator.vibrate?.([40, 30, 60]); } catch (_) {}
 
-      let down = false;
-      let revealed = false;
+        const r = giftBox.getBoundingClientRect();
+        burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 120, true);
 
-      function pos(e) {
-        const r = sc.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: cx - r.left, y: cy - r.top };
-      }
-
-      function scratch(e) {
-        if (!down || revealed) return;
-        e.preventDefault();
-        const p = pos(e);
-        sctx.globalCompositeOperation = 'destination-out';
-        sctx.beginPath();
-        sctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
-        sctx.fill();
-
-        const data = sctx.getImageData(0, 0, w, h).data;
-        let cleared = 0;
-        const step = 16;
-        for (let i = 3; i < data.length; i += 4 * step) {
-          if (data[i] === 0) cleared++;
-        }
-        if (cleared / (data.length / (4 * step)) > 0.42) {
-          revealed = true;
-          sc.style.opacity = '0';
-          sc.style.pointerEvents = 'none';
-          SFX.confetti();
-          SFX.victory();
-        }
-      }
-
-      sc.onpointerdown = (e) => { down = true; scratch(e); };
-      sc.onpointermove = scratch;
-      window.onpointerup = () => { down = false; };
-      sc.ontouchstart = (e) => { down = true; scratch(e); };
-      sc.ontouchmove = scratch;
-      sc.ontouchend = () => { down = false; };
+        giftScene.style.opacity = '0';
+        setTimeout(() => {
+          giftScene.style.display = 'none';
+          vignette.classList.remove('active');
+          giftCardWrap.style.display = 'flex';
+          void giftCardWrap.offsetWidth;
+          giftCardWrap.classList.add('show');
+          // Smoothly restore normal ambient time
+          setTimeout(() => { timeScale = 1; }, 1800);
+        }, 320);
+      }, 2100);
     }
 
-    document.getElementById('btn-replay-game').addEventListener('click', launchStage3);
+    giftBox.addEventListener('click', triggerSlowMoGift);
+    document.getElementById('btn-open-gift').addEventListener('click', triggerSlowMoGift);
+    document.getElementById('btn-replay-gift').addEventListener('click', resetStage4);
     document.getElementById('btn-restart-all').addEventListener('click', () => {
-      resetRunawayBtn();
+      resetStage2();
+      startS1Typewriter();
       goStage('stage-1');
     });
 
-    /* ================= STICKER UPLOAD MODAL ================= */
-    const modal = document.getElementById('sticker-modal');
-    document.getElementById('gear-btn').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
-    document.getElementById('modal-done').addEventListener('click', () => modal.classList.remove('open'));
-
-    function bindStickerUpload(inputId, key) {
-      document.getElementById(inputId).addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          // Resize to max 360px to fit localStorage safely
-          const img = new Image();
-          img.onload = () => {
-            const max = 360;
-            const scale = Math.min(1, max / Math.max(img.width, img.height));
-            const off = document.createElement('canvas');
-            off.width = Math.round(img.width * scale);
-            off.height = Math.round(img.height * scale);
-            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
-            const dataUrl = off.toDataURL('image/png');
-            stickerState[key] = dataUrl;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stickerState)); } catch (_) {}
-            refreshNpcs();
-          };
-          img.src = String(reader.result);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    bindStickerUpload('file-intro', 'intro');
-    bindStickerUpload('file-buff', 'buff');
-    bindStickerUpload('file-victory', 'victory');
-
+    /* ================= EDIT MODAL (?edit=1) ================= */
+    const editModal = document.getElementById('edit-modal');
+    document.getElementById('gear-btn').addEventListener('click', () => editModal.classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => editModal.classList.remove('open'));
+    document.getElementById('modal-done').addEventListener('click', () => editModal.classList.remove('open'));
     document.getElementById('modal-reset').addEventListener('click', () => {
       stickerState = { intro: '', buff: '', victory: '' };
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-      refreshNpcs();
+      refreshAllNpcs();
     });
 
+    function bindUpload(id, key) {
+      document.getElementById(id).addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          stickerState[key] = String(rd.result);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stickerState)); } catch (_) {}
+          refreshAllNpcs();
+        };
+        rd.readAsDataURL(f);
+      });
+    }
+    bindUpload('file-intro', 'intro');
+    bindUpload('file-buff', 'buff');
+    bindUpload('file-victory', 'victory');
+
     /* ================= INIT ================= */
-    refreshNpcs();
+    refreshAllNpcs();
   </script>
 </body>
 </html>
