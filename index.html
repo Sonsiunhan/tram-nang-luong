@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHIẾN DỊCH GIẢI CỨU TÂM TRẠNG — GOVERRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #0b0714;
+      --bg-mid: #1a1030;
+      --bg-panel: rgba(18, 11, 34, 0.90);
+      --gold: #c9a24b;
+      --gold-bright: #e3c273;
+      --gold-dark: #8f6b24;
+      --violet: #9333ea;
+      --violet-bright: #c084fc;
+      --violet-neon: #e879f9;
+      --steel: #b8c7dc;
+      --steel-light: #e2e8f0;
+      --danger: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(147, 51, 234, 0.24) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(201, 162, 75, 0.14) 0%, transparent 50%),
+        linear-gradient(170deg, var(--bg-mid) 0%, var(--bg-deep) 58%, #07040d 100%);
+      color: var(--steel-light);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    body.no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-tactical {
+      font-family: 'Chakra Petch', 'Be Vietnam Pro', sans-serif;
+    }
+
+    /* Animated subtle tactical grid & aurora */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(192, 132, 252, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(192, 132, 252, 0.065) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 18%, rgba(0, 0, 0, 0.12) 86%);
+    }
+
+    .bg-aurora {
+      position: fixed;
+      inset: -25%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(147, 51, 234, 0.14), transparent 42%),
+        radial-gradient(circle at 75% 70%, rgba(201, 162, 75, 0.10), transparent 38%);
+      filter: blur(42px);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate(-2%, -2%) scale(1); }
+      100% { transform: translate(3%, 2%) scale(1.06); }
+    }
+
+    /* Floating ambient sparks container */
+    #ambient-sparks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .micro-spark {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0;
+      animation: sparkRise linear infinite;
+    }
+
+    @keyframes sparkRise {
+      0% { transform: translateY(104dvh) scale(0.4); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-10dvh) scale(1.1); opacity: 0; }
+    }
+
+    /* Screen flash overlay */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(147, 51, 234, 0.72));
+      opacity: 0;
+      transition: opacity 0.08s ease;
+    }
+
+    /* Global top-right audio toggle & bottom-left gear */
+    .hud-icon-btn {
+      position: fixed;
+      z-index: 65;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      background: rgba(18, 11, 34, 0.84);
+      border: 1px solid rgba(201, 162, 75, 0.42);
+      color: var(--gold-bright);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .hud-icon-btn:active { transform: scale(0.93); }
+
+    #audio-toggle {
+      top: max(12px, env(safe-area-inset-top));
+      right: 12px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #gear-btn {
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 12px;
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+      opacity: 0.62;
+    }
+    #gear-btn:hover { opacity: 1; }
+
+    /* App Wrapper */
+    #app {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage.active {
+      display: flex;
+    }
+
+    /* Stage 3 takes true full viewport */
+    #stage-3 {
+      max-width: none;
+      padding: 0;
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      min-height: 100dvh;
+      z-index: 20;
+      justify-content: flex-start;
+      touch-action: none;
+    }
+
+    /* Tactical Glass Panel */
+    .panel {
+      width: 100%;
+      background: linear-gradient(155deg, rgba(28, 17, 52, 0.90), rgba(12, 8, 24, 0.94));
+      border: 1px solid rgba(192, 132, 252, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(227, 194, 115, 0.18),
+        0 18px 46px rgba(0, 0, 0, 0.58),
+        0 0 28px rgba(147, 51, 234, 0.16);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Buttons */
+    .btn-gold {
+      width: 100%;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-family: 'Chakra Petch', 'Be Vietnam Pro', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #160d29;
+      background: linear-gradient(135deg, #f3dc98 0%, var(--gold) 55%, var(--gold-dark) 100%);
+      box-shadow:
+        0 0 24px rgba(201, 162, 75, 0.42),
+        0 5px 0 #5b4312;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.1s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(4px) scale(0.985);
+      box-shadow: 0 0 14px rgba(201, 162, 75, 0.32), 0 1px 0 #5b4312;
+    }
+
+    .btn-primary-violet {
+      width: 100%;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #7e22ce 0%, var(--violet) 52%, var(--gold-dark) 135%);
+      box-shadow: 0 0 22px rgba(147, 51, 234, 0.48), 0 4px 0 #3b0764;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-primary-violet:active {
+      transform: translateY(3px) scale(0.985);
+      box-shadow: 0 0 12px rgba(147, 51, 234, 0.36), 0 1px 0 #3b0764;
+    }
+
+    .btn-steel {
+      border: 1.5px solid rgba(184, 199, 220, 0.55);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--steel-light);
+      background: rgba(24, 19, 44, 0.92);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Screen shake */
+    @keyframes shakeSm {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(4px, -3px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    @keyframes shakeLg {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 5px) rotate(-0.8deg); }
+      30% { transform: translate(8px, -6px) rotate(0.8deg); }
+      45% { transform: translate(-6px, -4px) rotate(-0.5deg); }
+      60% { transform: translate(6px, 5px) rotate(0.5deg); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .shake-sm { animation: shakeSm 0.2s linear; }
+    .shake-lg { animation: shakeLg 0.42s linear; }
+
+    /* Stage 1 Radar */
+    .radar-wrap {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .radar-ring-1 {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(192, 132, 252, 0.55);
+      animation: spinCw 16s linear infinite;
+    }
+    .radar-ring-2 {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(201, 162, 75, 0.65);
+      border-left-color: transparent;
+      border-right-color: transparent;
+      animation: spinCcw 9s linear infinite;
+    }
+    .radar-pulse {
+      position: absolute;
+      inset: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.36), rgba(201, 162, 75, 0.08) 65%, transparent 72%);
+      animation: pulseGlow 1.9s ease-in-out infinite;
+    }
+    .radar-core {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2d1654, #110922);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 0 28px rgba(147, 51, 234, 0.65), inset 0 0 18px rgba(232, 121, 249, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
+    @keyframes spinCw { to { transform: rotate(360deg); } }
+    @keyframes spinCcw { to { transform: rotate(-360deg); } }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.92); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .badge-sss {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(201, 162, 75, 0.14);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      margin-bottom: 14px;
+      box-shadow: 0 0 16px rgba(201, 162, 75, 0.22);
+    }
+
+    /* NPC Character Floating */
+    .npc-float {
+      animation: heroFloat 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(147, 51, 234, 0.58)) drop-shadow(0 0 8px rgba(201, 162, 75, 0.24));
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* Typewriter cursor */
+    .tw-cursor::after {
+      content: '▋';
+      color: var(--gold-bright);
+      margin-left: 2px;
+      animation: blink 0.65s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    /* Stage 2 Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: rgba(24, 15, 44, 0.96);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 0 18px rgba(147, 51, 234, 0.35);
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    /* Lightning Ghost Trail for Runaway Button */
+    #runaway-fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+    }
+    .btn-ghost-trail {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 14px;
+      border: 2px solid var(--violet-bright);
+      background: rgba(147, 51, 234, 0.22);
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.6);
+      animation: ghostPop 0.42s ease-out forwards;
+      z-index: 44;
+    }
+    @keyframes ghostPop {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.24); }
+    }
+
+    /* Stage 3 Game Canvas & HUD */
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .game-hud {
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      padding: max(12px, env(safe-area-inset-top)) 56px 0 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      background: rgba(14, 9, 28, 0.80);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 12px;
+      padding: 6px 10px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .combo-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #160d29;
+      background: linear-gradient(90deg, var(--gold-bright), var(--violet-neon));
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .combo-pill.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .fever-bar-bg {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(201, 162, 75, 0.48);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .fever-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet) 0%, var(--violet-neon) 55%, var(--gold-bright) 100%);
+      transition: width 0.12s ease;
+    }
+
+    #game-npc-dock {
+      position: fixed;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    #game-npc-toast {
+      margin-bottom: 4px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(201, 162, 75, 0.94), rgba(143, 107, 36, 0.94));
+      color: #160d29;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #game-npc-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #game-npc-avatar {
+      width: 82px;
+      height: 82px;
+    }
+
+    /* Phase Banner Overlay inside Stage 3 */
+    #phase-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      padding: 18px;
+      text-align: center;
+    }
+    #phase-banner.show {
+      opacity: 1;
+    }
+    .banner-stripe {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.92), rgba(20, 12, 38, 0.96), rgba(143, 107, 36, 0.85));
+      border-y: 2px solid var(--gold-bright);
+      box-shadow: 0 0 45px rgba(147, 51, 234, 0.72);
+      border-radius: 16px;
+    }
+    .swipe-guide-hand {
+      display: inline-block;
+      font-size: 28px;
+      margin-top: 8px;
+      animation: swipeDemo 1.15s ease-in-out infinite;
+    }
+    @keyframes swipeDemo {
+      0% { transform: translate(-44px, 16px) rotate(-18deg); opacity: 0.2; }
+      40% { opacity: 1; }
+      100% { transform: translate(44px, -16px) rotate(16deg); opacity: 0.15; }
+    }
+
+    /* Stage 4 Receipt Printer */
+    .receipt-slot {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2e1065, var(--violet), var(--gold-dark), var(--violet), #2e1065);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .receipt-slot-inner {
+      width: 90%;
+      height: 5px;
+      border-radius: 999px;
+      background: #07040d;
+    }
+    .receipt-clip {
+      width: 100%;
+      overflow: hidden;
+      padding: 0 8px 8px;
+      margin-top: -4px;
+    }
+    .receipt-paper {
+      background: #f5f2eb;
+      color: #1c1917;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+      transform: translateY(-102%);
+      transition: transform 1.85s cubic-bezier(0.22, 0.61, 0.36, 1);
+      position: relative;
+    }
+    .receipt-paper.printed {
+      transform: translateY(0%);
+    }
+    .receipt-zigzag {
+      height: 10px;
+      width: 100%;
+      background:
+        linear-gradient(-45deg, transparent 5px, #f5f2eb 5px) 0 0,
+        linear-gradient(45deg, transparent 5px, #f5f2eb 5px) 0 0;
+      background-repeat: repeat-x;
+      background-size: 10px 10px;
+      transform: rotate(180deg);
+    }
+
+    /* Scratch card */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 138px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold-bright);
+      background: radial-gradient(circle at 50% 35%, #2b1554, #140b29);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 14px;
+    }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 3, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-aurora"></div>
+  <div id="ambient-sparks"></div>
+  <div id="flash-overlay"></div>
+  <svg id="runaway-fx-layer" width="100%" height="100%"></svg>
+
+  <!-- Global Top-Right Audio Toggle -->
+  <button id="audio-toggle" type="button" class="hud-icon-btn" aria-label="Bật hoặc tắt âm thanh">
+    <span id="audio-icon">🔊</span>
+    <span id="audio-label" class="font-tactical">SFX</span>
+  </button>
+
+  <!-- Global Bottom-Left Sticker Settings -->
+  <button id="gear-btn" type="button" class="hud-icon-btn" title="Tải sticker Goverra Chibi riêng">
+    ⚙️
+  </button>
+
+  <main id="app">
+    <!-- ==================== STAGE 1: KHỞI ĐỘNG KHẨN CẤP ==================== -->
+    <section id="stage-1" class="stage active">
+      <div class="radar-wrap">
+        <div class="radar-ring-1"></div>
+        <div class="radar-ring-2"></div>
+        <div class="radar-pulse"></div>
+        <div class="radar-core">⚡</div>
+      </div>
+
+      <div class="badge-sss">
+        <span>⚠</span>
+        <span>CẢNH BÁO CẤP ĐỘ SSS</span>
+      </div>
+
+      <div class="panel" style="padding: 22px 18px; text-align: center; margin-bottom: 20px;">
+        <h1 class="font-tactical" style="margin: 0 0 10px; font-size: 24px; line-height: 1.25; font-weight: 700; background: linear-gradient(90deg, #e2e8f0, #e3c273, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;">
+          PHÁT HIỆN ĐỒNG ĐỘI<br />ĐANG STRESS
+        </h1>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--steel);">
+          Hệ thống ghi nhận một chị đồng đội đang tới ngày + hơi mệt, lại còn bị một tên nào đó bận game không chơi cùng được.
+        </p>
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(192,132,252,0.22); display: flex; justify-content: space-between; font-size: 11px; color: rgba(184,199,220,0.75); font-family: 'Chakra Petch', sans-serif;">
+          <span>CHỈ THỊ: GIẢI CỨU TÂM TRẠNG</span>
+          <span style="color: var(--gold-bright);">MÃ: GV-SSS</span>
+        </div>
+      </div>
+
+      <button id="btn-start-mission" type="button" class="btn-gold">
+        ⚡ TIẾP NHẬN CHỈ THỊ
+      </button>
+    </section>
+
+    <!-- ==================== STAGE 2: MÀN TRA HỎI & RUNAWAY BUTTON ==================== -->
+    <section id="stage-2" class="stage" style="justify-content: flex-start; padding-top: max(48px, env(safe-area-inset-top)); gap: 12px;">
+      <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; font-family: 'Chakra Petch', sans-serif; font-size: 11px; color: var(--steel);">
+        <span>HỒ SƠ THẨM VẤN // 01</span>
+        <span style="color: var(--gold-bright); border: 1px solid rgba(201,162,75,0.45); border-radius: 999px; padding: 2px 9px;">ĐỘ CỌC: 99%</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; align-items: center; width: 100%; gap: 6px;">
+        <div id="stage2-bubble" class="speech-bubble" style="opacity: 0;">Đang quét tâm trạng...</div>
+        <div id="npc-stage2" class="npc-float" style="width: 168px; height: 168px;"></div>
+      </div>
+
+      <div id="dialogue-box" class="panel" style="padding: 16px 16px 14px; position: relative; cursor: pointer;">
+        <div class="font-tactical" style="position: absolute; top: -11px; left: 14px; background: linear-gradient(90deg, #581c87, var(--gold-dark)); border: 1px solid var(--gold-bright); border-radius: 6px; padding: 2px 10px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.05em;">
+          CHỈ HUY GOVERRA
+        </div>
+        <p id="dialogue-text" class="tw-cursor" style="margin: 4px 0 0; font-size: 14px; line-height: 1.55; font-weight: 600; color: #f1f5f9; min-height: 66px;"></p>
+        <div style="text-align: right; font-size: 10px; color: rgba(184,199,220,0.6); margin-top: 4px;">Chạm vào khung để hiện hết</div>
+      </div>
+
+      <!-- Safe Button Zone -->
+      <div id="stage2-btn-zone" style="width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 4px;">
+        <button id="btn-honest" type="button" class="btn-primary-violet">
+          ⚡ Thật ra hơi mệt / cọc xíu
+        </button>
+
+        <button id="btn-runaway" type="button" class="btn-steel" style="transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;">
+          Vẫn ổn, không cọc tí nào
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: LƯỠI SÉT GOVERRA ==================== -->
+    <section id="stage-3" class="stage">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Minimal Tactical HUD -->
+      <div class="game-hud">
+        <div class="hud-card" style="min-width: 96px;">
+          <div style="font-size: 10px; color: var(--steel); font-family: 'Chakra Petch', sans-serif;">ĐIỂM SỐ</div>
+          <div id="hud-score" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--gold-bright); line-height: 1.1;">0</div>
+          <div id="hud-combo" class="combo-pill">x2 COMBO</div>
+        </div>
+
+        <div class="hud-card" style="flex: 1; max-width: 210px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-family: 'Chakra Petch', sans-serif; font-size: 10.5px;">
+            <span id="hud-phase-label" style="color: var(--violet-bright); font-weight: 700;">NỘ SÉT</span>
+            <span id="hud-timer" style="color: var(--gold-bright); font-weight: 700;">18s</span>
+          </div>
+          <div class="fever-bar-bg">
+            <div id="hud-fever-fill" class="fever-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Banner -->
+      <div id="phase-banner">
+        <div class="banner-stripe">
+          <div id="banner-sub" class="font-tactical" style="font-size: 12px; color: var(--gold-bright); letter-spacing: 0.12em; font-weight: 700;">GIAI ĐOẠN 1</div>
+          <div id="banner-title" class="font-tactical" style="font-size: 22px; line-height: 1.25; font-weight: 700; color: #fff; margin-top: 4px;">QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!</div>
+          <div id="banner-guide" class="swipe-guide-hand">👆</div>
+        </div>
+      </div>
+
+      <!-- Live Goverra Reaction Avatar -->
+      <div id="game-npc-dock">
+        <div id="game-npc-toast">Buff ấm bụng!</div>
+        <div id="game-npc-avatar" class="npc-float"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: VICTORY, RECEIPT & SCRATCH CARD ==================== -->
+    <section id="stage-4" class="stage" style="justify-content: flex-start; gap: 14px; padding-top: max(36px, env(safe-area-inset-top)); padding-bottom: 42px;">
+      <!-- Victory Header -->
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; width: 100%;">
+        <div class="badge-sss" style="margin-bottom: 2px;">👑 NHIỆM VỤ HOÀN TẤT</div>
+        <h2 class="font-tactical" style="margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: 0.05em; background: linear-gradient(180deg, #fff6cf 0%, var(--gold-bright) 52%, var(--gold-dark) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(201,162,75,0.45));">
+          VICTORY!
+        </h2>
+        <div class="font-tactical" style="padding: 4px 16px; border-radius: 999px; background: linear-gradient(90deg, #6b21a8, var(--violet), #8f6b24); border: 1.5px solid var(--gold-bright); font-size: 13px; font-weight: 700; color: #fff;">
+          🏆 MVP: CHỊ
+        </div>
+        <div id="npc-stage4" class="npc-float" style="width: 152px; height: 152px; margin-top: 2px;"></div>
+      </div>
+
+      <!-- Real Run Stat Chips -->
+      <div style="width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
+          <div style="font-size: 10px; color: var(--steel);">Stress đã chém</div>
+          <div id="stat-sliced" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--violet-bright);">0</div>
+        </div>
+        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
+          <div style="font-size: 10px; color: var(--steel);">Combo cao nhất</div>
+          <div id="stat-combo" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--gold-bright);">x0</div>
+        </div>
+        <div class="panel" style="padding: 10px 6px; text-align: center; border-radius: 14px;">
+          <div style="font-size: 10px; color: var(--steel);">Phát xả giận</div>
+          <div id="stat-slaps" class="font-tactical" style="font-size: 20px; font-weight: 700; color: var(--violet-neon);">0</div>
+        </div>
+      </div>
+
+      <!-- Thermal Receipt -->
+      <div style="width: 100%;">
+        <div class="receipt-slot"><div class="receipt-slot-inner"></div></div>
+        <div class="receipt-clip">
+          <div id="receipt-paper" class="receipt-paper">
+            <div style="padding: 14px 14px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.55;">
+              <div style="text-align: center; border-bottom: 1.5px dashed #a8a29e; padding-bottom: 8px; margin-bottom: 8px;">
+                <div style="font-weight: 900; font-size: 13px; color: #1c1917;">HÓA ĐƠN ĐỀN BÙ TÂM TRẠNG</div>
+                <div style="font-size: 10px; color: #6b21a8; font-weight: 700;">TỔNG HÀNH DINH GOVERRA</div>
+                <div id="receipt-time" style="font-size: 10px; color: #78716c;">--/--/2026 --:--</div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 6px; border-bottom: 1.5px dashed #a8a29e; padding-bottom: 8px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; gap: 8px;">
+                  <span id="rc-line-1">Chém bay 0 cục stress</span>
+                  <strong style="white-space: nowrap;">0đ</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 8px;">
+                  <span id="rc-line-2">Tác động vật lý 0 phát</span>
+                  <strong style="color: #7e22ce; white-space: nowrap;">ĐÁNG ĐỜI</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 8px;">
+                  <span>Nhắc uống nước ấm</span>
+                  <strong style="white-space: nowrap;">MIỄN PHÍ</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 8px;">
+                  <span>Trạng thái tâm trạng</span>
+                  <strong style="color: #8f6b24; white-space: nowrap;">HẾT CỌC +100%</strong>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <strong style="font-size: 12px;">TỔNG THANH TOÁN:</strong>
+                <strong style="font-size: 16px; color: #6b21a8;">0 VNĐ</strong>
+              </div>
+              <div style="text-align: center; font-size: 10px; color: #57534e; margin-top: 2px; font-style: italic;">
+                "Nay nghỉ sớm nha, mai lại chiến tiếp!"
+              </div>
+            </div>
+            <div class="receipt-zigzag"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scratch-Off Bonus Card -->
+      <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="font-tactical" style="text-align: center; font-size: 12px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.06em;">
+          🎁 THẺ CÀO BÙ KÈO BÍ MẬT
+        </div>
+        <div id="scratch-wrap" class="scratch-wrap">
+          <div style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 700; color: var(--gold-bright); margin-bottom: 4px;">
+            VOUCHER: 1 KÈO CHƠI GAME MIỄN PHÍ
+          </div>
+          <div style="font-size: 11.5px; line-height: 1.45; color: #f1f5f9;">
+            Áp dụng bất cứ hôm nào chị khỏe &amp; rảnh. Thủ phạm bận game bắt buộc vào đúng giờ, cấm viện cớ!
+          </div>
+          <div style="font-size: 10.5px; color: var(--violet-bright); margin-top: 6px; font-weight: 600;">
+            P/s: Nay nghỉ sớm, ăn uống ấm áp cho đỡ mệt nha!
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
+        <button id="btn-replay-game" type="button" class="btn-gold" style="font-size: 13px; padding: 13px 10px;">
+          ⚔️ CHƠI LẠI XẢ TIẾP
+        </button>
+        <button id="btn-restart-all" type="button" class="btn-steel" style="font-family: 'Chakra Petch', sans-serif; font-size: 13px; padding: 13px 10px;">
+          ↺ XEM LẠI TỪ ĐẦU
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STICKER UPLOAD MODAL ==================== -->
+  <div id="sticker-modal" class="modal-backdrop">
+    <div class="panel" style="max-width: 370px; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="font-tactical" style="margin: 0; font-size: 14px; color: var(--gold-bright);">⚙️ STICKER GOVERRA CHIBI</h3>
+        <button id="modal-close" type="button" class="btn-steel" style="padding: 4px 10px; font-size: 12px;">✕</button>
+      </div>
+      <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--steel);">
+        Tải 3 ảnh PNG chibi Goverra để xem thử ngay (tự nén vừa bộ nhớ máy). Khi up lên web bạn có thể dán link ảnh vào <code style="color: var(--gold-bright);">CUSTOM_STICKERS</code> đầu thẻ &lt;script&gt;.
+      </p>
+      <label style="font-size: 12px; font-weight: 700;">1. Pose Intro (nghiêm túc):
+        <input id="file-intro" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
+      </label>
+      <label style="font-size: 12px; font-weight: 700;">2. Pose Buff (cầm cốc nước ấm):
+        <input id="file-buff" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
+      </label>
+      <label style="font-size: 12px; font-weight: 700;">3. Pose Victory (giơ ngón cái):
+        <input id="file-victory" type="file" accept="image/*" style="display: block; margin-top: 4px; width: 100%; font-size: 11px; color: var(--steel);" />
+      </label>
+      <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <button id="modal-reset" type="button" class="btn-steel" style="flex: 1; font-size: 12px; padding: 9px;">Dùng SVG gốc</button>
+        <button id="modal-done" type="button" class="btn-primary-violet" style="flex: 1; font-size: 12px; padding: 9px;">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * CẤU HÌNH STICKER GOVERRA CHIBI
+     * Dán link/đường dẫn file PNG vào 3 dòng dưới khi deploy GitHub Pages
+     * ===================================================================== */
+    const CUSTOM_STICKERS = {
+      intro: "./intro.png",
+      buff: "./buff.png",
+      victory: "./victory.png"
+    };
+
+    const STORAGE_KEY = 'goverra_chibi_stickers_v2';
+    let stickerState = { ...CUSTOM_STICKERS };
+    try {
+      const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (cached.intro && !stickerState.intro) stickerState.intro = cached.intro;
+      if (cached.buff && !stickerState.buff) stickerState.buff = cached.buff;
+      if (cached.victory && !stickerState.victory) stickerState.victory = cached.victory;
+    } catch (_) {}
+
+    /* ================= INLINE SVG CHIBI GOVERRA (EXACT PALETTE) ================= */
+    function buildGoverraSvg(pose = 'intro') {
+      const isBuff = pose === 'buff';
+      const isWin = pose === 'victory';
+
+      // Expressions
+      let eyes = `
+        <ellipse cx="83" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
+        <ellipse cx="117" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
+        <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
+        <ellipse cx="117" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
+        <circle cx="84.5" cy="94" r="2.2" fill="#f5e6ba"/>
+        <circle cx="118.5" cy="94" r="2.2" fill="#f5e6ba"/>
+        <path d="M74 86 L91 90" stroke="#2d2438" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M126 86 L109 90" stroke="#2d2438" stroke-width="2.8" stroke-linecap="round"/>
+      `;
+      let mouth = `<path d="M94 111 Q100 108 106 111" stroke="#4c2c38" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+
+      if (isBuff) {
+        eyes = `
+          <ellipse cx="83" cy="96" rx="6.5" ry="7.2" fill="#231738"/>
+          <ellipse cx="83" cy="96.5" rx="4.2" ry="4.8" fill="#8f6b24"/>
+          <circle cx="84.5" cy="94" r="2.2" fill="#f5e6ba"/>
+          <path d="M110 97 Q117 90 124 97" stroke="#231738" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M74 86 L90 88" stroke="#2d2438" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M93 108 Q100 115 107 108" stroke="#4c2c38" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      } else if (isWin) {
+        eyes = `
+          <ellipse cx="83" cy="95" rx="6.5" ry="7" fill="#231738"/>
+          <ellipse cx="117" cy="95" rx="6.5" ry="7" fill="#231738"/>
+          <ellipse cx="83" cy="95.5" rx="4.2" ry="4.6" fill="#c9a24b"/>
+          <ellipse cx="117" cy="95.5" rx="4.2" ry="4.6" fill="#c9a24b"/>
+          <circle cx="84.5" cy="93" r="2.1" fill="#fff7dd"/>
+          <circle cx="118.5" cy="93" r="2.1" fill="#fff7dd"/>
+          <path d="M75 85 L90 87" stroke="#2d2438" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M125 85 L110 87" stroke="#2d2438" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M92 108 Q101 116 110 107" stroke="#4c2c38" stroke-width="2.4" fill="#fff5eb" stroke-linecap="round"/>`;
+      }
+
+      // Hooked purple lightning cane (signature weapon)
+      const cane = `
+        <g transform="${isBuff ? 'rotate(16 144 130)' : isWin ? 'rotate(-8 148 130)' : ''}">
+          <line x1="146" y1="84" x2="146" y2="180" stroke="#2c2046" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="146" y1="84" x2="146" y2="180" stroke="#8f6b24" stroke-width="1.4" stroke-dasharray="10 14"/>
+          <!-- Hook head -->
+          <path d="M146 86 C132 84 128 66 138 56 C146 48 160 54 156 66 C152 62 146 60 143 66 C140 72 144 77 150 78"
+            fill="#2b1e44" stroke="#c9a24b" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Glowing violet crystal -->
+          <polygon points="145,58 152,69 145,80 138,69" fill="#c084fc" stroke="#f5d0fe" stroke-width="1.3"/>
+          <!-- Lightning arcs -->
+          <path d="M132 54 L125 63 L131 66 L124 76" stroke="#e879f9" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M159 56 L166 64 L158 70 L165 78" stroke="#c084fc" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+      `;
+
+      // Optional left-side prop (warm steaming mug or thumbs-up)
+      const leftProp = isBuff
+        ? `<g transform="translate(36,118)">
+             <rect x="0" y="12" width="26" height="24" rx="5" fill="#2b1a44" stroke="#c9a24b" stroke-width="2.4"/>
+             <path d="M0 16 Q-7 16 -7 23 Q-7 30 0 30" stroke="#c9a24b" stroke-width="2.4" fill="none"/>
+             <polygon points="13,18 17,24 13,30 9,24" fill="#c084fc"/>
+             <path d="M7 7 Q5 1 9 -4 M17 7 Q15 0 19 -5" stroke="#e2e8f0" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85"/>
+           </g>`
+        : isWin
+        ? `<g transform="translate(46,120)">
+             <circle cx="10" cy="14" r="8" fill="#2b1e44" stroke="#c9a24b" stroke-width="2"/>
+             <rect x="8" y="-1" width="6" height="12" rx="3" fill="#f3e1d6" stroke="#231738" stroke-width="1.8"/>
+           </g>`
+        : '';
+
+      return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible;">
+        <!-- Flowing dark tattered ribbon capes -->
+        <path d="M72 132 Q44 148 34 176 L46 174 Q58 152 78 140 Z" fill="#1b142c" stroke="#4c3a6e" stroke-width="1.6"/>
+        <path d="M128 132 Q156 148 166 176 L154 174 Q142 152 122 140 Z" fill="#1b142c" stroke="#4c3a6e" stroke-width="1.6"/>
+
+        <!-- Muted ash-blonde side braid -->
+        <path d="M68 96 Q58 118 64 144 Q68 152 72 144 Q68 122 76 100 Z" fill="#c7bc9b" stroke="#5d533d" stroke-width="2"/>
+        <path d="M63 114 L70 117 M63 125 L70 128 M64 136 L71 138" stroke="#5d533d" stroke-width="1.4"/>
+
+        <!-- Double-breasted cool steel-slate bodysuit -->
+        <path d="M76 128 L124 128 L131 174 Q100 181 69 174 Z" fill="#b8c7dc" stroke="#2a2440" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M78 128 L122 128 L119 144 L81 144 Z" fill="#231a3a"/>
+        <!-- 6 small antique-gold buttons -->
+        <circle cx="92" cy="149" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+        <circle cx="108" cy="149" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+        <circle cx="92" cy="159" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+        <circle cx="108" cy="159" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+        <circle cx="92" cy="169" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+        <circle cx="108" cy="169" r="2.6" fill="#c9a24b" stroke="#5b4312" stroke-width="0.9"/>
+
+        <!-- Dark charcoal-plum fur collar -->
+        <path d="M62 128 Q72 114 86 121 Q100 113 114 121 Q128 114 138 128 Q128 139 100 135 Q72 139 62 128 Z"
+          fill="#241c30" stroke="#8f6b24" stroke-width="2"/>
+
+        <!-- Deep-purple & antique-gold pauldrons -->
+        <path d="M52 133 L76 123 L75 140 L55 144 Z" fill="#2e1e4d" stroke="#c9a24b" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M148 133 L124 123 L125 140 L145 144 Z" fill="#2e1e4d" stroke="#c9a24b" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="64,131 68,136 64,140 60,136" fill="#a855f7"/>
+        <polygon points="136,131 140,136 136,140 132,136" fill="#a855f7"/>
+
+        <!-- Face (cool ivory, no rosy pastel cheeks) -->
+        <circle cx="100" cy="95" r="36" fill="#f3e1d6" stroke="#241c30" stroke-width="2.4"/>
+
+        <!-- Signature dark-purple mark under her RIGHT eye (viewer's left) -->
+        <path d="M74 103 L82 106 L79 114 L75 109 Z" fill="#4c1d95" opacity="0.88"/>
+        <path d="M72 107 L76 111" stroke="#3b0764" stroke-width="1.4" stroke-linecap="round"/>
+
+        <!-- Muted cool ash-blonde hair -->
+        <path d="M64 93 C62 60 80 50 100 50 C120 50 138 60 136 93 C128 76 118 72 109 85 C100 71 89 70 80 85 C73 78 68 81 64 93 Z"
+          fill="#d2c7a8" stroke="#5d533d" stroke-width="2" stroke-linejoin="round"/>
+
+        ${eyes}
+        ${mouth}
+
+        <!-- Dark midnight-indigo peaked commander cap with antique-gold wing horns -->
+        <g>
+          <path d="M54 63 Q100 32 146 63 L137 72 Q100 58 63 72 Z" fill="#1b1530" stroke="#c9a24b" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M55 59 L37 43 L62 52 Z" fill="#c9a24b" stroke="#5b4312" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M145 59 L163 43 L138 52 Z" fill="#c9a24b" stroke="#5b4312" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M63 70 Q100 60 137 70 Q100 81 63 70 Z" fill="#0d0919" stroke="#524670" stroke-width="1.8"/>
+          <polygon points="100,43 107,54 100,64 93,54" fill="#c084fc" stroke="#e3c273" stroke-width="1.8"/>
+        </g>
+
+        ${leftProp}
+        ${cane}
+      </svg>`;
+    }
+
+    function renderNpc(elId, pose = 'intro') {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const src = stickerState[pose];
+      if (src) {
+        el.innerHTML = `<img src="${src}" alt="Goverra Chibi ${pose}" style="width:100%;height:100%;object-fit:contain;display:block;" />`;
+      } else {
+        el.innerHTML = buildGoverraSvg(pose);
+      }
+    }
+
+    function refreshNpcs(stage3Pose = 'intro') {
+      renderNpc('npc-stage2', 'intro');
+      renderNpc('game-npc-avatar', stage3Pose);
+      renderNpc('npc-stage4', 'victory');
+    }
+
+    /* ================= AMBIENT MICRO-SPARKS ================= */
+    (function initAmbientSparks() {
+      const wrap = document.getElementById('ambient-sparks');
+      const colors = ['#c084fc', '#e3c273', '#9333ea', '#e879f9'];
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement('div');
+        s.className = 'micro-spark';
+        const size = 2 + Math.random() * 3.5;
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.background = colors[i % colors.length];
+        s.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        s.style.animationDuration = `${7 + Math.random() * 9}s`;
+        s.style.animationDelay = `${-Math.random() * 12}s`;
+        wrap.appendChild(s);
+      }
+    })();
+
+    /* ================= PROCEDURAL WEB AUDIO ENGINE ================= */
+    const SFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.14, type = 'sine', vol = 0.08, endFreq = null) {
+        if (!enabled) return;
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, now);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(now);
+        o.stop(now + dur + 0.02);
+      }
+
+      return {
+        unlock() { ensure(); },
+        toggle() { enabled = !enabled; return enabled; },
+        radar() { tone(880, 0.09, 'sine', 0.05, 660); },
+        thunder() {
+          tone(105, 0.48, 'sawtooth', 0.11, 36);
+          setTimeout(() => tone(520, 0.25, 'triangle', 0.08, 180), 90);
+          setTimeout(() => tone(784, 0.35, 'sine', 0.08), 160);
+        },
+        zap() {
+          tone(960, 0.09, 'sawtooth', 0.075, 220);
+          tone(1280, 0.06, 'square', 0.035, 340);
+        },
+        slash(combo = 1) {
+          const base = 440 + Math.min(combo, 12) * 38;
+          tone(base, 0.11, 'triangle', 0.09, base * 1.45);
+          tone(base * 1.5, 0.07, 'sine', 0.05, base * 0.8);
+        },
+        whoosh() {
+          tone(360, 0.08, 'sine', 0.03, 190);
+        },
+        warmBuff() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.28, 'sine', 0.075), i * 55);
+          });
+        },
+        bonk() {
+          tone(190, 0.12, 'triangle', 0.13, 68);
+          setTimeout(() => tone(410, 0.07, 'sine', 0.07, 130), 40);
+        },
+        tick() { tone(1020, 0.024, 'square', 0.028); },
+        confetti() {
+          [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.06), i * 35));
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.4, 'triangle', 0.095), i * 90);
+          });
+        }
+      };
+    })();
+
+    document.getElementById('audio-toggle').addEventListener('click', () => {
+      const on = SFX.toggle();
+      document.getElementById('audio-icon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('audio-label').textContent = on ? 'SFX' : 'TẮT';
+    });
+
+    /* ================= VISUAL UTILS ================= */
+    function flashScreen(ms = 90) {
+      const f = document.getElementById('flash-overlay');
+      f.style.opacity = '0.82';
+      setTimeout(() => { f.style.opacity = '0'; }, ms);
+    }
+
+    function shakeEl(level = 'sm') {
+      const el = document.getElementById('app');
+      el.classList.remove('shake-sm', 'shake-lg');
+      void el.offsetWidth;
+      el.classList.add(level === 'lg' ? 'shake-lg' : 'shake-sm');
+    }
+
+    const stages = ['stage-1', 'stage-2', 'stage-3', 'stage-4'];
+    function goStage(id) {
+      stages.forEach(s => document.getElementById(s).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.body.classList.toggle('no-select', id === 'stage-3');
+      if (id !== 'stage-3') window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ================= STAGE 1: BOOT ================= */
+    document.getElementById('btn-start-mission').addEventListener('click', () => {
+      SFX.unlock();
+      SFX.thunder();
+      flashScreen(110);
+      shakeEl('lg');
+      navigator.vibrate?.([30, 40, 20]);
+      goStage('stage-2');
+      startTypewriter();
+    });
+
+    /* ================= STAGE 2: TYPEWRITER & 4-DODGE RUNAWAY BUTTON ================= */
+    const DIALOGUE_STR = "Chào chị! Tôi là Chỉ Huy Goverra — được cử tới đền bù vụ nãy bận game. Khai thật đi, hôm nay chị có đang hơi cọc với mệt không?";
+    let twTimer = null;
+    let twFinished = false;
+
+    function startTypewriter() {
+      const el = document.getElementById('dialogue-text');
+      el.textContent = '';
+      el.classList.add('tw-cursor');
+      twFinished = false;
+      let i = 0;
+      clearInterval(twTimer);
+      twTimer = setInterval(() => {
+        if (i < DIALOGUE_STR.length) {
+          el.textContent += DIALOGUE_STR[i++];
+        } else {
+          clearInterval(twTimer);
+          el.classList.remove('tw-cursor');
+          twFinished = true;
+        }
+      }, 22);
+    }
+
+    document.getElementById('dialogue-box').addEventListener('click', () => {
+      if (!twFinished) {
+        clearInterval(twTimer);
+        const el = document.getElementById('dialogue-text');
+        el.textContent = DIALOGUE_STR;
+        el.classList.remove('tw-cursor');
+        twFinished = true;
+      }
+    });
+
+    const runawayBtn = document.getElementById('btn-runaway');
+    const stage2Bubble = document.getElementById('stage2-bubble');
+    const fxLayer = document.getElementById('runaway-fx-layer');
+    let dodgeCount = 0;
+    let morphed = false;
+
+    function drawLightningArc(x1, y1, x2, y2) {
+      const pts = [`${x1},${y1}`];
+      const segs = 6;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const jx = (Math.random() - 0.5) * 34;
+        const jy = (Math.random() - 0.5) * 34;
+        pts.push(`${x1 + (x2 - x1) * t + jx},${y1 + (y2 - y1) * t + jy}`);
+      }
+      pts.push(`${x2},${y2}`);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('points', pts.join(' '));
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', '#e879f9');
+      line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-linecap', 'round');
+      line.style.filter = 'drop-shadow(0 0 8px #9333ea)';
+      fxLayer.appendChild(line);
+      setTimeout(() => line.remove(), 260);
+    }
+
+    function setStage2Bubble(msg) {
+      stage2Bubble.textContent = msg;
+      stage2Bubble.style.opacity = '1';
+    }
+
+    function triggerRunawayDodge(e) {
+      if (morphed) return;
+      if (e) e.preventDefault();
+      SFX.zap();
+      navigator.vibrate?.(25);
+
+      const oldRect = runawayBtn.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = 'btn-ghost-trail';
+      ghost.style.left = `${oldRect.left}px`;
+      ghost.style.top = `${oldRect.top}px`;
+      ghost.style.width = `${oldRect.width}px`;
+      ghost.style.height = `${oldRect.height}px`;
+      document.body.appendChild(ghost);
+      setTimeout(() => ghost.remove(), 420);
+
+      dodgeCount++;
+
+      if (dodgeCount >= 4) {
+        morphed = true;
+        flashScreen(70);
+        SFX.confetti();
+        runawayBtn.style.position = 'static';
+        runawayBtn.style.left = '';
+        runawayBtn.style.top = '';
+        runawayBtn.style.transform = 'scale(1) rotate(0deg)';
+        runawayBtn.textContent = 'Ừ thì có hơi cọc chút...';
+        runawayBtn.style.background = 'linear-gradient(135deg, #7e22ce, #c9a24b)';
+        runawayBtn.style.borderColor = '#e3c273';
+        runawayBtn.style.color = '#fff';
+        runawayBtn.style.boxShadow = '0 0 22px rgba(201,162,75,0.55)';
+        setStage2Bubble('Bị bắt bài rồi nha! Bấm đi rồi vào xả stress!');
+        return;
+      }
+
+      // Compute safe viewport coordinates avoiding dialogue & primary button
+      const safeMargin = 18;
+      const primaryRect = document.getElementById('btn-honest').getBoundingClientRect();
+      const minY = Math.max(primaryRect.bottom + 14, 100);
+      const maxY = Math.max(minY + 10, window.innerHeight - oldRect.height - safeMargin - 54);
+      const minX = safeMargin;
+      const maxX = Math.max(minX + 10, window.innerWidth - oldRect.width - safeMargin);
+
+      let nx = minX + Math.random() * (maxX - minX);
+      let ny = minY + Math.random() * (maxY - minY);
+      // Ensure decent jump distance from old spot
+      if (Math.hypot(nx - oldRect.left, ny - oldRect.top) < 60) {
+        nx = oldRect.left > window.innerWidth / 2 ? minX + 8 : maxX - 8;
+      }
+
+      runawayBtn.style.position = 'fixed';
+      runawayBtn.style.zIndex = '50';
+      runawayBtn.style.left = `${nx}px`;
+      runawayBtn.style.top = `${ny}px`;
+
+      drawLightningArc(
+        oldRect.left + oldRect.width / 2,
+        oldRect.top + oldRect.height / 2,
+        nx + oldRect.width / 2,
+        ny + oldRect.height / 2
+      );
+
+      if (dodgeCount === 1) {
+        runawayBtn.style.transform = 'scale(0.96) rotate(4deg)';
+        setStage2Bubble('Tốc biến né chiêu! Hụt rồi nha.');
+      } else if (dodgeCount === 2) {
+        runawayBtn.style.transform = 'scale(0.86) rotate(-8deg)';
+        setStage2Bubble('Tay nhanh đấy, nhưng nút còn nhanh hơn.');
+      } else if (dodgeCount === 3) {
+        runawayBtn.textContent = 'Thôi giả bộ chi nữa...';
+        runawayBtn.style.transform = 'scale(0.78) rotate(10deg)';
+        setStage2Bubble('Máy quét báo 99% đang cọc rồi chị ơi!');
+      }
+    }
+
+    runawayBtn.addEventListener('pointerdown', (e) => {
+      if (!morphed) triggerRunawayDodge(e);
+    });
+    runawayBtn.addEventListener('touchstart', (e) => {
+      if (!morphed) triggerRunawayDodge(e);
+    }, { passive: false });
+    runawayBtn.addEventListener('mouseenter', (e) => {
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover && !morphed) triggerRunawayDodge(e);
+    });
+    runawayBtn.addEventListener('click', (e) => {
+      if (!morphed) {
+        triggerRunawayDodge(e);
+      } else {
+        launchStage3();
+      }
+    });
+
+    document.getElementById('btn-honest').addEventListener('click', launchStage3);
+
+    function resetRunawayBtn() {
+      dodgeCount = 0;
+      morphed = false;
+      runawayBtn.style.position = '';
+      runawayBtn.style.left = '';
+      runawayBtn.style.top = '';
+      runawayBtn.style.zIndex = '';
+      runawayBtn.style.transform = '';
+      runawayBtn.style.background = '';
+      runawayBtn.style.borderColor = '';
+      runawayBtn.style.color = '';
+      runawayBtn.style.boxShadow = '';
+      runawayBtn.textContent = 'Vẫn ổn, không cọc tí nào';
+      stage2Bubble.style.opacity = '0';
+    }
+
+    /* ================= STAGE 3: LƯỠI SÉT GOVERRA (CANVAS GAME) ================= */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const hudScore = document.getElementById('hud-score');
+    const hudCombo = document.getElementById('hud-combo');
+    const hudTimer = document.getElementById('hud-timer');
+    const hudPhaseLabel = document.getElementById('hud-phase-label');
+    const hudFeverFill = document.getElementById('hud-fever-fill');
+    const phaseBanner = document.getElementById('phase-banner');
+    const bannerSub = document.getElementById('banner-sub');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerGuide = document.getElementById('banner-guide');
+    const npcToast = document.getElementById('game-npc-toast');
+
+    const STRESS_LABELS = [
+      "Đau bụng", "Hơi cọc", "Mệt mỏi", "Deadline", "Lag 460ms",
+      "Feed 0/12", "Đau lưng", "Mất chuỗi", "Tới ngày", "Kẹt xe"
+    ];
+    const CARE_LABELS = ["Nước ấm", "Trà sữa", "Túi chườm", "Chăn ấm", "Ngủ ngon"];
+    const SLICE_WORDS = ["BAY MÀU!", "CHÍ MẠNG!", "XÉO!", "HẾT CỌC!", "ĐẬP TAN!"];
+    const DUMMY_LINES = [
+      "Tha em chị ơi!!", "Mai em gánh bù!!", "Em sai rồi!!",
+      "Đừng kick em!!", "Em hứa không bận!!", "Đau quá huhu!!", "Phạt em 3 trận!!"
+    ];
+
+    let viewW = 390, viewH = 844;
+    function resizeGameCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeGameCanvas);
+
+    let rafId = null;
+    let lastTs = 0;
+    let gameRunning = false;
+    let gamePhase = 'intro'; // 'intro' | 'phaseA' | 'transition' | 'phaseB' | 'done'
+    let phaseTime = 18;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let comboTimer = 0;
+    let fever = 0;
+    let slicedCount = 0;
+    let slapCount = 0;
+    let spawnTimer = 0;
+    let hitstopTimer = 0;
+    let lastToastTimer = null;
+    let lastNpcReset = null;
+
+    let targets = [];
+    let halves = [];
+    let particles = [];
+    let popTexts = [];
+    let projectiles = [];
+    let trail = [];
+    let isPointerDown = false;
+    let prevPtr = null;
+
+    // Dummy state for Phase B
+    const dummy = {
+      x: 195, y: 400, vx: 0, vy: 0,
+      scaleX: 1, scaleY: 1, rot: 0, hitFlash: 0, dizzy: 0,
+      msg: 'Xin lỗi nay bận!!', msgTimer: 1.5
+    };
+
+    function showNpcBuffToast(msg) {
+      renderNpc('game-npc-avatar', 'buff');
+      npcToast.textContent = msg;
+      npcToast.classList.add('show');
+      clearTimeout(lastToastTimer);
+      clearTimeout(lastNpcReset);
+      lastToastTimer = setTimeout(() => npcToast.classList.remove('show'), 1400);
+      lastNpcReset = setTimeout(() => {
+        if (gameRunning) renderNpc('game-npc-avatar', combo >= 5 ? 'victory' : 'intro');
+      }, 1700);
+    }
+
+    function updateGameHud() {
+      hudScore.textContent = String(score);
+      if (combo >= 2) {
+        hudCombo.textContent = `x${combo} COMBO!`;
+        hudCombo.classList.add('show');
+      } else {
+        hudCombo.classList.remove('show');
+      }
+      hudTimer.textContent = `${Math.max(0, Math.ceil(phaseTime))}s`;
+      hudFeverFill.style.width = `${Math.min(100, fever)}%`;
+      hudPhaseLabel.textContent = gamePhase === 'phaseB' ? 'XẢ GIẬN!' : 'NỘ SÉT';
+    }
+
+    function showBanner(sub, title, showHand = false, duration = 1400, cb = null) {
+      bannerSub.textContent = sub;
+      bannerTitle.textContent = title;
+      bannerGuide.style.display = showHand ? 'inline-block' : 'none';
+      phaseBanner.classList.add('show');
+      setTimeout(() => {
+        phaseBanner.classList.remove('show');
+        if (cb) cb();
+      }, duration);
+    }
+
+    function spawnParticles(x, y, count = 14, colors = ['#c084fc', '#e879f9', '#e3c273']) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 240;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 40,
+          r: 2.2 + Math.random() * 4,
+          color: colors[i % colors.length],
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8
+        });
+      }
+    }
+
+    function addPopText(x, y, text, color = '#e3c273', size = 18) {
+      popTexts.push({ x, y, text, color, size, vy: -85, life: 0.78 });
+    }
+
+    function spawnTarget() {
+      const activeCount = targets.length;
+      if (activeCount >= 5) return;
+
+      const roll = Math.random();
+      let type = 'stress';
+      if (roll < 0.19) type = 'care';
+      else if (roll < 0.34 && targets.every(t => t.type !== 'mega')) type = 'mega';
+
+      const r = type === 'mega' ? 48 : (type === 'care' ? 35 : 34);
+      const margin = r + 22;
+      const x = margin + Math.random() * Math.max(40, viewW - margin * 2);
+      const targetPeakY = 140 + Math.random() * Math.min(200, viewH * 0.25);
+      const g = 520;
+      const dist = Math.max(200, viewH + r - targetPeakY);
+      const vy = -Math.sqrt(2 * g * dist) * (0.94 + Math.random() * 0.08);
+      const drift = (viewW / 2 - x) * (0.28 + Math.random() * 0.24);
+
+      targets.push({
+        type,
+        label: type === 'mega' ? 'CỤC CỌC KHỔNG LỒ' : (type === 'care' ? CARE_LABELS[Math.floor(Math.random() * CARE_LABELS.length)] : STRESS_LABELS[Math.floor(Math.random() * STRESS_LABELS.length)]),
+        x,
+        y: viewH + r + 8,
+        vx: drift,
+        vy,
+        r,
+        g,
+        hp: type === 'mega' ? 3 : 1,
+        maxHp: type === 'mega' ? 3 : 1,
+        rot: 0,
+        vrot: (Math.random() - 0.5) * 2.2,
+        hitCooldown: 0,
+        hitFlash: 0
+      });
+    }
+
+    // Accurate line-segment-to-circle collision for fast flicks
+    function segCircleHit(x1, y1, x2, y2, cx, cy, r) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+      let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
+    }
+
+    function splitTarget(t) {
+      if (t.type === 'care') {
+        score += 300;
+        fever = Math.min(100, fever + 22);
+        SFX.warmBuff();
+        spawnParticles(t.x, t.y, 18, ['#e3c273', '#f5d0fe', '#fff6cf']);
+        addPopText(t.x, t.y - 12, `NGON LÀNH! +300`, '#e3c273', 18);
+        showNpcBuffToast(`Buff ${t.label}!`);
+        updateGameHud();
+        return;
+      }
+
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      comboTimer = 2.1;
+      if (combo >= 5) renderNpc('game-npc-avatar', 'victory');
+
+      const isMega = t.type === 'mega';
+      const pts = isMega ? 400 : 120 + combo * 15;
+      score += pts;
+      slicedCount++;
+      fever = Math.min(100, fever + (isMega ? 24 : 11));
+
+      SFX.slash(combo);
+      navigator.vibrate?.(isMega ? 28 : 14);
+      shakeEl(isMega ? 'lg' : 'sm');
+      if (isMega) hitstopTimer = 0.045;
+
+      // Two rotating falling halves
+      halves.push({
+        x: t.x - 10, y: t.y, vx: -110 - Math.random() * 60, vy: -90, r: t.r,
+        rot: t.rot, vrot: -4.5, side: -1, color: isMega ? '#581c87' : '#3b1559', life: 0.9
+      });
+      halves.push({
+        x: t.x + 10, y: t.y, vx: 110 + Math.random() * 60, vy: -90, r: t.r,
+        rot: t.rot, vrot: 4.5, side: 1, color: isMega ? '#581c87' : '#3b1559', life: 0.9
+      });
+
+      spawnParticles(t.x, t.y, isMega ? 26 : 16, ['#c084fc', '#e879f9', '#e3c273']);
+      const word = isMega ? 'TAN XÁC +400!' : SLICE_WORDS[Math.floor(Math.random() * SLICE_WORDS.length)];
+      addPopText(t.x, t.y - 16, word, isMega ? '#e3c273' : '#f5d0fe', isMega ? 22 : 17);
+      updateGameHud();
+    }
+
+    function smashDummy(hitX, hitY) {
+      if (gamePhase !== 'phaseB') return;
+      slapCount++;
+      const dmg = Math.random() < 0.3 ? 1337 : 999;
+      score += dmg;
+      SFX.bonk();
+      navigator.vibrate?.(18);
+      shakeEl('sm');
+
+      // Spring bounce
+      dummy.vx = (hitX < dummy.x ? 1 : -1) * (200 + Math.random() * 140);
+      dummy.vy = -190 - Math.random() * 140;
+      dummy.scaleX = 1.28;
+      dummy.scaleY = 0.72;
+      dummy.hitFlash = 0.14;
+      dummy.dizzy = 0.9;
+      dummy.msg = DUMMY_LINES[Math.floor(Math.random() * DUMMY_LINES.length)];
+      dummy.msgTimer = 1.1;
+
+      // Flying comic projectile
+      const icons = ['🛏️', '🩴', '☕', '⚡'];
+      const icon = icons[Math.floor(Math.random() * icons.length)];
+      const angle = Math.random() * Math.PI * 2;
+      const sx = dummy.x + Math.cos(angle) * 140;
+      const sy = dummy.y + Math.sin(angle) * 140;
+      projectiles.push({ x: sx, y: sy, tx: dummy.x, ty: dummy.y, icon, t: 0 });
+
+      spawnParticles(dummy.x, dummy.y, 12, ['#e3c273', '#e879f9', '#c084fc']);
+      const tag = Math.random() < 0.35 ? 'CHÍ MẠNG!' : (Math.random() < 0.5 ? 'ĐỀN KÈO!' : `-${dmg}`);
+      addPopText(dummy.x + (Math.random() - 0.5) * 60, dummy.y - 44, tag, dmg === 1337 ? '#e3c273' : '#f5d0fe', dmg === 1337 ? 24 : 20);
+      updateGameHud();
+    }
+
+    function checkSwipeCollisions(x1, y1, x2, y2) {
+      if (gamePhase === 'phaseA') {
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          if (t.hitCooldown > 0) continue;
+          if (segCircleHit(x1, y1, x2, y2, t.x, t.y, t.r + 14)) {
+            if (t.hp > 1) {
+              t.hp--;
+              t.hitCooldown = 0.16;
+              t.hitFlash = 0.14;
+              SFX.slash(combo + 2);
+              spawnParticles(t.x, t.y, 10, ['#c084fc', '#fff']);
+              addPopText(t.x, t.y - 26, 'NỨT!', '#e879f9', 17);
+              shakeEl('sm');
+            } else {
+              targets.splice(i, 1);
+              splitTarget(t);
+            }
+          }
+        }
+      } else if (gamePhase === 'phaseB') {
+        if (segCircleHit(x1, y1, x2, y2, dummy.x, dummy.y, 78)) {
+          smashDummy(x2, y2);
+        }
+      }
+    }
+
+    function getCanvasPt(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!gameRunning) return;
+      e.preventDefault();
+      isPointerDown = true;
+      const p = getCanvasPt(e);
+      prevPtr = p;
+      trail.push({ x: p.x, y: p.y, life: 0.22 });
+      if (gamePhase === 'phaseB') {
+        if (Math.hypot(p.x - dummy.x, p.y - dummy.y) <= 115) smashDummy(p.x, p.y);
+      } else if (gamePhase === 'phaseA') {
+        checkSwipeCollisions(p.x, p.y, p.x, p.y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || !gameRunning) return;
+      e.preventDefault();
+      const p = getCanvasPt(e);
+      trail.push({ x: p.x, y: p.y, life: 0.22 });
+      if (prevPtr) {
+        if (Math.hypot(p.x - prevPtr.x, p.y - prevPtr.y) > 22 && Math.random() < 0.25) SFX.whoosh();
+        checkSwipeCollisions(prevPtr.x, prevPtr.y, p.x, p.y);
+      }
+      prevPtr = p;
+    });
+
+    window.addEventListener('pointerup', () => { isPointerDown = false; prevPtr = null; });
+    window.addEventListener('pointercancel', () => { isPointerDown = false; prevPtr = null; });
+
+    function drawTarget(t) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.rot);
+
+      if (t.type === 'care') {
+        // Warm antique-gold care orb
+        const grad = ctx.createRadialGradient(-8, -10, 4, 0, 0, t.r);
+        grad.addColorStop(0, '#fff7d6');
+        grad.addColorStop(0.55, '#c9a24b');
+        grad.addColorStop(1, '#785616');
+        ctx.fillStyle = grad;
+        ctx.shadowColor = '#e3c273';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#fff5cf';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(t.label === 'Trà sữa' ? '🧋' : (t.label === 'Nước ấm' ? '☕' : '✨'), 0, -6);
+
+        ctx.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = '#1b1103';
+        ctx.fillText(t.label, 0, 15);
+      } else if (t.type === 'mega') {
+        // Armored Mega-Stress crystal orb
+        ctx.fillStyle = t.hitFlash > 0 ? '#e879f9' : '#2e1065';
+        ctx.strokeStyle = '#e3c273';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#9333ea';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const rad = i % 2 === 0 ? t.r + 6 : t.r - 4;
+          const px = Math.cos(a) * rad;
+          const py = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 10px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CỤC CỌC', 0, -8);
+        ctx.fillStyle = '#e3c273';
+        ctx.fillText('KHỔNG LỒ', 0, 5);
+
+        // HP pips
+        for (let p = 0; p < t.maxHp; p++) {
+          ctx.fillStyle = p < t.hp ? '#e879f9' : 'rgba(255,255,255,0.2)';
+          ctx.beginPath();
+          ctx.arc((p - 1) * 12, 20, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Dark crimson-purple storm orb
+        const grad = ctx.createRadialGradient(-8, -8, 4, 0, 0, t.r);
+        grad.addColorStop(0, '#7e22ce');
+        grad.addColorStop(0.65, '#3b0764');
+        grad.addColorStop(1, '#1e062c');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = '#9333ea';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', 0, -8);
+
+        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(t.label, 0, 12);
+      }
+
+      ctx.restore();
+    }
+
+    function drawDummy() {
+      ctx.save();
+      ctx.translate(dummy.x, dummy.y);
+      ctx.rotate(dummy.rot);
+      ctx.scale(dummy.scaleX, dummy.scaleY);
+
+      // Stand post
+      ctx.fillStyle = '#5b4312';
+      ctx.fillRect(-6, 30, 12, 46);
+      // Crossbar arms
+      ctx.fillStyle = '#8f6b24';
+      ctx.fillRect(-48, -10, 96, 12);
+      // Torso
+      ctx.fillStyle = dummy.hitFlash > 0 ? '#f5d0fe' : '#c9a24b';
+      ctx.strokeStyle = '#241c30';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-28, -18, 56, 54, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny broken gamepad icon on chest
+      ctx.font = '18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎮', 0, 14);
+
+      // Head
+      ctx.fillStyle = dummy.hitFlash > 0 ? '#fff' : '#f3e1d6';
+      ctx.beginPath();
+      ctx.arc(0, -44, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crooked headband sign
+      ctx.save();
+      ctx.rotate(-0.08);
+      ctx.fillStyle = '#9333ea';
+      ctx.fillRect(-44, -84, 88, 24);
+      ctx.strokeStyle = '#e3c273';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-44, -84, 88, 24);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 9.5px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('XIN LỖI NAY BẬN', 0, -72);
+      ctx.restore();
+
+      // Eyes (spinning X's when hit)
+      ctx.strokeStyle = '#241c30';
+      ctx.lineWidth = 3;
+      if (dummy.dizzy > 0) {
+        ctx.font = '700 14px sans-serif';
+        ctx.fillStyle = '#1b1530';
+        ctx.fillText('X', -10, -42);
+        ctx.fillText('X', 10, -42);
+        ctx.beginPath();
+        ctx.arc(0, -28, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#1b1530';
+        ctx.beginPath(); ctx.arc(-10, -44, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, -44, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -30, 8, 0.2, Math.PI - 0.2); ctx.stroke();
+      }
+
+      // Speech bubble
+      if (dummy.msgTimer > 0) {
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = '#9333ea';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-72, -124, 144, 28, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = '800 11px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dummy.msg, 0, -110);
+      }
+
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      if (!gameRunning) return;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+
+      if (hitstopTimer > 0) {
+        hitstopTimer -= rawDt;
+        rafId = requestAnimationFrame(gameLoop);
+        return;
+      }
+      const dt = rawDt;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Update combo decay
+      if (combo > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) { combo = 0; updateGameHud(); }
+      }
+
+      // Phase A logic
+      if (gamePhase === 'phaseA') {
+        phaseTime -= dt;
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnTarget();
+          spawnTimer = 0.62 + Math.random() * 0.42;
+        }
+        updateGameHud();
+
+        if (phaseTime <= 0 || fever >= 100) {
+          gamePhase = 'transition';
+          targets = [];
+          SFX.thunder();
+          flashScreen(120);
+          shakeEl('lg');
+          showBanner('ĐỦ NỘ RỒI!', 'ĐÁNH BÙ THỦ PHẠM BẬN GAME!', false, 1150, () => {
+            gamePhase = 'phaseB';
+            phaseTime = 7;
+            dummy.x = viewW / 2;
+            dummy.y = viewH * 0.48;
+            dummy.vx = 95;
+            dummy.vy = -120;
+            dummy.msg = 'Tha em chị ơi!!';
+            dummy.msgTimer = 2.0;
+            updateGameHud();
+          });
+        }
+      }
+
+      // Phase B logic (Fever Pinata Finale)
+      if (gamePhase === 'phaseB') {
+        phaseTime -= dt;
+        dummy.x += dummy.vx * dt;
+        dummy.y += dummy.vy * dt;
+        dummy.vy += 420 * dt;
+        dummy.scaleX += (1 - dummy.scaleX) * 12 * dt;
+        dummy.scaleY += (1 - dummy.scaleY) * 12 * dt;
+        dummy.rot = Math.max(-0.28, Math.min(0.28, dummy.vx / 700));
+        if (dummy.hitFlash > 0) dummy.hitFlash -= dt;
+        if (dummy.dizzy > 0) dummy.dizzy -= dt;
+        if (dummy.msgTimer > 0) dummy.msgTimer -= dt;
+
+        // Keep dummy safely inside viewport
+        const minX = 72, maxX = viewW - 72;
+        const minY = 175, maxY = viewH - 135;
+        if (dummy.x < minX) { dummy.x = minX; dummy.vx = Math.abs(dummy.vx) * 0.85; }
+        if (dummy.x > maxX) { dummy.x = maxX; dummy.vx = -Math.abs(dummy.vx) * 0.85; }
+        if (dummy.y < minY) { dummy.y = minY; dummy.vy = Math.abs(dummy.vy) * 0.7; }
+        if (dummy.y > maxY) { dummy.y = maxY; dummy.vy = -Math.abs(dummy.vy) * 0.72; }
+
+        drawDummy();
+        updateGameHud();
+
+        if (phaseTime <= 0) {
+          endGameToVictory();
+          return;
+        }
+      }
+
+      // Update & draw targets
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const t = targets[i];
+        t.x += t.vx * dt;
+        t.y += t.vy * dt;
+        t.vy += t.g * dt;
+        t.rot += t.vrot * dt;
+        if (t.hitCooldown > 0) t.hitCooldown -= dt;
+        if (t.hitFlash > 0) t.hitFlash -= dt;
+
+        // Keep nicely inside horizontal edges
+        if (t.x < t.r + 12) { t.x = t.r + 12; t.vx = Math.abs(t.vx); }
+        if (t.x > viewW - t.r - 12) { t.x = viewW - t.r - 12; t.vx = -Math.abs(t.vx); }
+
+        drawTarget(t);
+        if (t.y > viewH + t.r + 80 && t.vy > 0) targets.splice(i, 1);
+      }
+
+      // Falling sliced halves
+      for (let i = halves.length - 1; i >= 0; i--) {
+        const h = halves[i];
+        h.x += h.vx * dt;
+        h.y += h.vy * dt;
+        h.vy += 620 * dt;
+        h.rot += h.vrot * dt;
+        h.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, h.life);
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot);
+        ctx.fillStyle = h.color;
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r, h.side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, h.side < 0 ? Math.PI * 1.5 : Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        if (h.life <= 0) halves.splice(i, 1);
+      }
+
+      // Flying comic projectiles (Phase B)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.t += dt * 4.5;
+        const px = p.x + (p.tx - p.x) * p.t;
+        const py = p.y + (p.ty - p.y) * p.t;
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.icon, px, py);
+        if (p.t >= 1) projectiles.splice(i, 1);
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 420 * dt;
+        p.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Comic floating text
+      for (let i = popTexts.length - 1; i >= 0; i--) {
+        const p = popTexts[i];
+        p.y += p.vy * dt;
+        p.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / 0.78);
+        ctx.font = `700 ${p.size}px "Chakra Petch", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0b0714';
+        ctx.lineWidth = 4;
+        ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+        if (p.life <= 0) popTexts.splice(i, 1);
+      }
+
+      // Electric violet swipe blade trail
+      if (trail.length > 1) {
+        for (let i = trail.length - 1; i >= 0; i--) {
+          trail[i].life -= dt;
+          if (trail[i].life <= 0) trail.splice(i, 1);
+        }
+        if (trail.length > 1) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+          ctx.shadowColor = '#e879f9';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function launchStage3() {
+      SFX.unlock();
+      SFX.thunder();
+      flashScreen(90);
+      goStage('stage-3');
+      resizeGameCanvas();
+
+      gameRunning = true;
+      gamePhase = 'intro';
+      phaseTime = 18;
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      fever = 0;
+      slicedCount = 0;
+      slapCount = 0;
+      targets = [];
+      halves = [];
+      particles = [];
+      popTexts = [];
+      projectiles = [];
+      trail = [];
+      spawnTimer = 0.25;
+      renderNpc('game-npc-avatar', 'intro');
+      updateGameHud();
+
+      showBanner('LƯỠI SÉT GOVERRA', 'QUẸT NGÓN TAY ĐỂ CHÉM BAY STRESS!', true, 1500, () => {
+        gamePhase = 'phaseA';
+        spawnTarget();
+        spawnTarget();
+      });
+
+      cancelAnimationFrame(rafId);
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGameToVictory() {
+      gameRunning = false;
+      gamePhase = 'done';
+      cancelAnimationFrame(rafId);
+      flashScreen(160);
+      SFX.victory();
+      navigator.vibrate?.([40, 40, 60]);
+
+      // Populate Stage 4 real run stats
+      document.getElementById('stat-sliced').textContent = String(slicedCount);
+      document.getElementById('stat-combo').textContent = `x${maxCombo}`;
+      document.getElementById('stat-slaps').textContent = String(slapCount);
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('receipt-time').textContent =
+        `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById('rc-line-1').textContent = `Chém bay ${slicedCount} cục stress`;
+      document.getElementById('rc-line-2').textContent = `Tác động vật lý ${slapCount} phát`;
+
+      goStage('stage-4');
+      renderNpc('npc-stage4', 'victory');
+
+      // Print thermal receipt
+      const paper = document.getElementById('receipt-paper');
+      paper.classList.remove('printed');
+      void paper.offsetWidth;
+      let ticks = 0;
+      const tInt = setInterval(() => {
+        SFX.tick();
+        if (++ticks >= 12) clearInterval(tInt);
+      }, 135);
+      setTimeout(() => paper.classList.add('printed'), 100);
+
+      // Initialize real Canvas scratch-off card
+      setTimeout(initScratchCard, 120);
+    }
+
+    /* ================= STAGE 4: SCRATCH CARD ================= */
+    function initScratchCard() {
+      const sc = document.getElementById('scratch-canvas');
+      const wrap = document.getElementById('scratch-wrap');
+      const sctx = sc.getContext('2d');
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      sc.width = w;
+      sc.height = h;
+      sc.style.opacity = '1';
+      sc.style.pointerEvents = 'auto';
+
+      const grad = sctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#c9a24b');
+      grad.addColorStop(0.5, '#e8d9b5');
+      grad.addColorStop(1, '#94a3b8');
+      sctx.globalCompositeOperation = 'source-over';
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, w, h);
+
+      sctx.fillStyle = '#1b1530';
+      sctx.font = '700 13px "Chakra Petch", "Be Vietnam Pro", sans-serif';
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillText('✨ LƯỚT NGÓN TAY ĐỂ CÀO THẺ ✨', w / 2, h / 2);
+
+      let down = false;
+      let revealed = false;
+
+      function pos(e) {
+        const r = sc.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      }
+
+      function scratch(e) {
+        if (!down || revealed) return;
+        e.preventDefault();
+        const p = pos(e);
+        sctx.globalCompositeOperation = 'destination-out';
+        sctx.beginPath();
+        sctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        sctx.fill();
+
+        const data = sctx.getImageData(0, 0, w, h).data;
+        let cleared = 0;
+        const step = 16;
+        for (let i = 3; i < data.length; i += 4 * step) {
+          if (data[i] === 0) cleared++;
+        }
+        if (cleared / (data.length / (4 * step)) > 0.42) {
+          revealed = true;
+          sc.style.opacity = '0';
+          sc.style.pointerEvents = 'none';
+          SFX.confetti();
+          SFX.victory();
+        }
+      }
+
+      sc.onpointerdown = (e) => { down = true; scratch(e); };
+      sc.onpointermove = scratch;
+      window.onpointerup = () => { down = false; };
+      sc.ontouchstart = (e) => { down = true; scratch(e); };
+      sc.ontouchmove = scratch;
+      sc.ontouchend = () => { down = false; };
+    }
+
+    document.getElementById('btn-replay-game').addEventListener('click', launchStage3);
+    document.getElementById('btn-restart-all').addEventListener('click', () => {
+      resetRunawayBtn();
+      goStage('stage-1');
+    });
+
+    /* ================= STICKER UPLOAD MODAL ================= */
+    const modal = document.getElementById('sticker-modal');
+    document.getElementById('gear-btn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('modal-done').addEventListener('click', () => modal.classList.remove('open'));
+
+    function bindStickerUpload(inputId, key) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          // Resize to max 360px to fit localStorage safely
+          const img = new Image();
+          img.onload = () => {
+            const max = 360;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const off = document.createElement('canvas');
+            off.width = Math.round(img.width * scale);
+            off.height = Math.round(img.height * scale);
+            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+            const dataUrl = off.toDataURL('image/png');
+            stickerState[key] = dataUrl;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stickerState)); } catch (_) {}
+            refreshNpcs();
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    bindStickerUpload('file-intro', 'intro');
+    bindStickerUpload('file-buff', 'buff');
+    bindStickerUpload('file-victory', 'victory');
+
+    document.getElementById('modal-reset').addEventListener('click', () => {
+      stickerState = { intro: '', buff: '', victory: '' };
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      refreshNpcs();
+    });
+
+    /* ================= INIT ================= */
+    refreshNpcs();
+  </script>
+</body>
+</html>
